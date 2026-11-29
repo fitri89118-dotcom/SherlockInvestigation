@@ -1,7 +1,8 @@
 import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL") ?? "";
-const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+const SECRET_KEYS = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+const SERVICE_KEY = SECRET_KEYS.default ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const CODE_PEPPER = Deno.env.get("SHERLOCK_CODE_PEPPER") ?? "";
 const CHISSYY_URL = Deno.env.get("CHISSYY_BRIDGE_URL") ?? "https://chissyy-5228.fadehost.app";
 const CHISSYY_TOKEN = Deno.env.get("CHISSYY_BRIDGE_TOKEN") ?? "";
