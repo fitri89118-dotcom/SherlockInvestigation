@@ -68,7 +68,7 @@ h1{font-size:clamp(25px,5vw,36px);line-height:1.15;margin:8px 0}h2{font-size:20p
   <div class="card"><h2>Kesimpulan penyiasat</h2><textarea id="caseConclusion" placeholder="Rumusan berdasarkan fakta dan bukti…"></textarea><button id="saveConclusion">Simpan kesimpulan</button></div>
 </section>
 <section id="ai" class="section">
-  <p class="gold" style="font-size:11px;letter-spacing:.15em">ANALISIS BERBANTUKAN AI</p><h1>AI Chissyy</h1><p class="muted">Sherlock Intelligence Engine menilai fakta, dakwaan dan inferens; membandingkan bukti, mengesan percanggahan, menyusun kronologi serta mencadangkan langkah susulan. Pilih kes dan sertakan konteks untuk analisis penuh.</p>
+  <p class="gold" style="font-size:11px;letter-spacing:.15em">ANALISIS BERBANTUKAN AI</p><h1>AI Chissyy</h1><p class="muted">Sherlock Intelligence Engine menilai fakta, dakwaan dan inferens; membandingkan bukti, mengesan percanggahan, menyusun kronologi serta mencadangkan langkah susulan. Pilih kes dan sertakan konteks. Laporan panjang dijana secara berperingkat dengan cubaan sambungan automatik jika jawapan kelihatan terhenti.</p>
   <div class="row"><select id="aiCase" style="flex:1"><option value="">Tanpa konteks kes</option></select><label style="display:flex;gap:8px;align-items:center;margin:0"><input id="includeContext" type="checkbox" checked style="width:auto"> Sertakan konteks</label></div>
   <div id="chatBox" class="chat" style="margin-top:12px"></div>
   <div class="row" style="margin-top:10px"><input id="aiInput" placeholder="Tanya Chissyy…" style="flex:1"><button class="primary" id="sendAI">Hantar</button></div>
@@ -115,8 +115,53 @@ list('notesList','notes',x=>esc(x.text));list('evidenceList','evidence',x=>esc(x
 function removeEntry(arr,id){const c=current();if(!c)return;c[arr]=(c[arr]||[]).filter(x=>x.id!==id);localSave();renderSubLists(c)}
 function renderAI(){const history=db.chats.ai_history||[];$('chatBox').innerHTML=history.map(m=>`<div class="bubble ${m.role==='user'?'user':'bot'}">${esc(m.text)}</div>`).join('');$('chatBox').scrollTop=$('chatBox').scrollHeight;$('aiCase').innerHTML='<option value="">Tanpa konteks kes</option>'+db.cases.map(c=>`<option value="${c.id}">${esc(c.title||'Kes tanpa tajuk')}</option>`).join('')}
 function contextFor(c){return JSON.stringify({title:c.title,status:c.status,description:c.description,notes:c.notes,evidence:c.evidence,suspects:c.suspects,timeline:c.timeline,conclusion:c.conclusion},null,2)}
-async function sendAI(){const msg=$('aiInput').value.trim();if(!msg)return;if(mode!=='cloud'){toast('AI memerlukan sambungan cloud dan backend yang dikonfigurasi.');return}const c=currentById($('aiCase').value);let ctx='';if($('includeContext').checked&&c)ctx=contextFor(c);db.chats.ai_history.push({role:'user',text:msg,date:new Date().toISOString()});$('aiInput').value='';renderAI();$('aiStatus').textContent='Chissyy sedang menganalisis…';try{const r=await api('analyze',{message:msg,case_context:ctx});db.chats.ai_history.push({role:'assistant',text:r.reply||'Tiada jawapan diterima.',date:new Date().toISOString()});localSave();$('aiStatus').textContent='Analisis selesai.'}catch(e){db.chats.ai_history.push({role:'assistant',text:'Maaf, analisis gagal: '+e.message,date:new Date().toISOString()});localSave();$('aiStatus').textContent='Semakan sambungan diperlukan.'}}
-function exportData(){const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sherlock-sandaran-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
+function isLongReportRequest(message){return /(?:laporan|analisis\s+(?:jenayah\s+)?(?:profesional|lengkap|penuh|menyeluruh)|bina\s+analisis|hasilkan\s+laporan|report\s+(?:lengkap|penuh))/i.test(message)}
+function looksIncomplete(text){const s=String(text||'').trim();if(!s)return true;return /(?:\n\s*[-*•]\s*|\n\s*\d+[.)]\s*|\*\s*|:\s*)$/.test(s)||((s.match(/```/g)||[]).length%2===1)}
+async function requestAI(message,ctx){const r=await api('analyze',{message,case_context:ctx});return String(r.reply||'').trim()}
+async function generateStructuredReport(original,ctx){
+ const parts=[
+  ['1/5 · Skop dan fakta','Kenal pasti skop kes. Senaraikan hanya fakta yang benar-benar disokong konteks. Nyatakan maklumat yang tiada.'],
+  ['2/5 · Kronologi','Susun kronologi berdasarkan tarikh dan masa yang benar-benar diberikan. Jangan isi jurang dengan tekaan.'],
+  ['3/5 · Bukti dan nilai pembuktian','Senaraikan setiap bukti yang disebut, sumbernya jika diketahui, apa yang boleh disokong dan batasannya. Jangan cipta bukti mahkamah.'],
+  ['4/5 · Dakwaan, inferens dan jurang','Asingkan dakwaan daripada inferens. Kenal pasti percanggahan hanya jika ada butiran yang benar-benar bercanggah. Senaraikan jurang maklumat dan soalan susulan.'],
+  ['5/5 · Penilaian dan rumusan','Berikan penilaian keseluruhan, tahap keyakinan berserta alasan, batasan sumber dan kesimpulan berhati-hati. Senaraikan sumber hanya jika URL/nama sumber diberikan atau benar-benar diketahui; jangan reka rujukan.']
+ ];
+ const output=[];
+ for(let i=0;i<parts.length;i++){
+  const heading=parts[i][0],task=parts[i][1];
+  $('aiStatus').textContent='Sherlock sedang menyiapkan bahagian '+(i+1)+' daripada '+parts.length+'…';
+  const prompt='HASILKAN SATU BAHAGIAN SAHAJA: '+heading+'.\nPermintaan asal: '+original+'\nTugas bahagian ini: '+task+'\nGaya: Sherlock Intelligence Engine — analitikal, objektif, tepat, Bahasa Melayu. Panjang sederhana, lengkap dan terus kepada isi. Jangan ulang bahagian lain. Jika konteks tidak mengandungi maklumat yang diminta, nyatakan “Tidak dinyatakan dalam konteks yang diberikan”. Jangan reka fakta, bukti, sumber atau dapatan mahkamah.';
+  try{
+   let answer=await requestAI(prompt,ctx);
+   if(looksIncomplete(answer)){
+    $('aiStatus').textContent='Menyemak sambungan bahagian '+(i+1)+'…';
+    const continuation='Sambung dan lengkapkan bahagian '+heading+' yang terhenti. Jangan ulang teks yang sudah ada. Teruskan dari hujung teks berikut dan lengkapkan ayat/butiran yang belum selesai.\nTEKS SEPARA:\n'+answer.slice(-4500);
+    const extra=await requestAI(continuation,ctx);
+    if(extra)answer=answer+'\n'+extra;
+   }
+   output.push('### '+heading+'\n'+(answer||'Bahagian ini tidak menghasilkan jawapan.'));
+  }catch(error){output.push('### '+heading+'\nBahagian ini gagal dijana: '+error.message);}
+ }
+ return 'LAPORAN ANALISIS SHERLOCK INTELLIGENCE ENGINE\n\n'+output.join('\n\n')+'\n\n---\nNota: Laporan ini terhad kepada konteks yang dibekalkan. Maklumat yang tidak disokong ditandakan sebagai tidak diketahui, bukan diandaikan.';
+}
+let aiBusy=false;
+async function sendAI(){
+ const msg=$('aiInput').value.trim();if(!msg||aiBusy)return;
+ if(mode!=='cloud'){toast('AI memerlukan sambungan cloud dan backend yang dikonfigurasi.');return}
+ const c=currentById($('aiCase').value);let ctx='';if($('includeContext').checked&&c)ctx=contextFor(c);
+ aiBusy=true;$('sendAI').disabled=true;
+ db.chats.ai_history.push({role:'user',text:msg,date:new Date().toISOString()});$('aiInput').value='';renderAI();
+ try{
+  let answer;
+  if(isLongReportRequest(msg)){answer=await generateStructuredReport(msg,ctx);}
+  else{$('aiStatus').textContent='Chissyy sedang menganalisis…';answer=await requestAI(msg,ctx);}
+  db.chats.ai_history.push({role:'assistant',text:answer||'Tiada jawapan diterima.',date:new Date().toISOString()});
+  localSave();$('aiStatus').textContent='Analisis selesai'+(isLongReportRequest(msg)?' · laporan berperingkat diproses.':'.');
+ }catch(e){
+  db.chats.ai_history.push({role:'assistant',text:'Maaf, analisis gagal: '+e.message,date:new Date().toISOString()});localSave();$('aiStatus').textContent='Semakan sambungan diperlukan.';
+ }finally{aiBusy=false;$('sendAI').disabled=false;renderAI();}
+}
+function exportData()(){const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sherlock-sandaran-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
 async function importData(file){try{const p=JSON.parse(await file.text());if(!Array.isArray(p.cases))throw Error('Format sandaran tidak sah.');const map=new Map(db.cases.map(c=>[c.id,c]));p.cases.forEach(c=>map.set(c.id||uid(),c));db.cases=[...map.values()];if(p.chats)db.chats=p.chats;db.chats.ai_history||=[];localSave();toast('Sandaran berjaya digabungkan.')}catch(e){toast(e.message)}}
 $('saveConfig').onclick=()=>{config={url:$('sbUrl').value.trim().replace(/\/$/,''),key:$('sbKey').value.trim()};localStorage.setItem('sbUrl',config.url);localStorage.setItem('sbKey',config.key);toast('Tetapan cloud disimpan.')};
 $('openCloud').onclick=()=>cloudAuth('open');$('createCloud').onclick=()=>cloudAuth('create');$('localMode').onclick=()=>{localLoad();localStorage.setItem('sherlockMode','local');mode='local';enterApp()};
