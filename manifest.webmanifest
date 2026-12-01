@@ -1,0 +1,9 @@
+{
+  "name": "Sherlock Investigation",
+  "short_name": "Sherlock",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0a0f18",
+  "theme_color": "#0c111b",
+  "description": "Ruang penyiasatan peribadi"
+}
