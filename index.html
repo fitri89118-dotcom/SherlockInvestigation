@@ -86,7 +86,7 @@ h1{font-size:clamp(25px,5vw,36px);line-height:1.15;margin:8px 0}h2{font-size:20p
 <script>
 const $=id=>document.getElementById(id), KEY='sherlock_inv_30', SESSION='sherlockSession';
 let db={cases:[],chats:{ai_history:[]}}, mode='local', currentId=null, session=localStorage.getItem(SESSION)||'';
-let config={url:localStorage.getItem('sbUrl')||'',key:localStorage.getItem('sbKey')||''};
+let config={url:localStorage.getItem('sbUrl')||'https://qwgqftvmbpfovqmkbafd.supabase.co',key:localStorage.getItem('sbKey')||'sb_publishable_J8oFKM569L1AbxVm3vLDRQ_AB79duip'};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const today=()=>new Date().toISOString().slice(0,10);
 function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2600)}
