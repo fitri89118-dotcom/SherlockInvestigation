@@ -1,0 +1,2 @@
+[functions.sherlock]
+verify_jwt = false
