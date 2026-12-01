@@ -25,3 +25,7 @@ Had semasa: muat naik bukti ke Supabase Storage belum dilaksanakan. Elakkan meny
 
 ## GitHub Pages
 Workflow tunggal `.github/workflows/pages.yml` menerbitkan laman apabila ada push ke branch `main`. Elakkan menambah workflow Pages kedua kerana ia boleh berlumba dalam deployment yang sama.
+
+
+## Optional Discord integration
+See [docs/DISCORD_INTEGRATION_MS.md](docs/DISCORD_INTEGRATION_MS.md) and [sherlock_cog.py](sherlock_cog.py). The Discord bridge is owner-restricted and does not modify Chissyy's existing AI providers.
