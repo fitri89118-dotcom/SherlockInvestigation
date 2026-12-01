@@ -21,7 +21,6 @@ class SherlockCog(commands.Cog):
         endpoint = self.url + "/functions/v1/sherlock"
         headers = {
             "apikey": self.anon_key,
-            "Authorization": "Bearer " + self.anon_key,
             "Content-Type": "application/json",
             "X-Sherlock-Discord-Token": self.bridge_token,
         }
