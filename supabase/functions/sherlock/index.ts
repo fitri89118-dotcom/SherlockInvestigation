@@ -30,7 +30,7 @@ serve(async(req)=>{
   const action=String(body.action??"");
   if(action==="create"||action==="open"){
    if(!await allowAuthAttempt(req,action))return reply({error:"Terlalu banyak cubaan. Cuba semula selepas 15 minit."},429,origin);
-   const code=String(body.access_code??"").trim();if(code.length<16||code.length>128)return reply({error:"Kod akses mesti 16 hingga 128 aksara."},400,origin);
+   const code=String(body.access_code??"").trim();if(code.length<10||code.length>128)return reply({error:"Kod akses mesti 10 hingga 128 aksara."},400,origin);
    const codeHash=await hash(`${CODE_PEPPER}:${code}`);
    if(action==="create"){const rows=await db("sherlock_workspaces",{method:"POST",body:JSON.stringify({access_code_hash:codeHash,payload:{cases:[],chats:{}}})});if(!rows?.[0]?.id)throw new Error("Workspace creation failed");return reply({session:await newSession(rows[0].id),created:true},200,origin)}
    const rows=await db(`sherlock_workspaces?access_code_hash=eq.${codeHash}&select=id&limit=1`);if(!rows.length)return reply({error:"Kod akses tidak dijumpai. Semak kod dan cuba lagi."},401,origin);return reply({session:await newSession(rows[0].id),created:false},200,origin)
