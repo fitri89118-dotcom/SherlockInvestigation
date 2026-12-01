@@ -6,7 +6,7 @@ Modul pilihan ini menyambungkan Chissyy (FadeHost) kepada Cloud Sherlock. Ia tid
 - `!sherlock status` — jumlah kes dan kes aktif.
 - `!sherlock kes` — senarai fail kes serta ID ringkas.
 - `!sherlock analisis <ID> <soalan>` — analisis kes menggunakan AI Chissyy yang sedia ada.
-- `!sherlock laporan <ID>` — laporan ringkas berdasarkan data kes.
+- `!sherlock laporan <ID>` — laporan ringkas berdasarkan data kes.\n\nSemua hasil dihantar melalui DM (mesej peribadi) kepada pemilik supaya tajuk kes dan analisis tidak terdedah dalam saluran umum.
 
 Akses API disekat kepada satu Discord User ID yang ditetapkan pada Supabase. Bot tidak menerima atau menyimpan access code cloud. Semua data kes kekal di Supabase.
 
