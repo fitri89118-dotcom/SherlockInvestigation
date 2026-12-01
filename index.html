@@ -125,8 +125,7 @@ function looksIncomplete(text){
 }
 function cleanReportPart(text,heading){
  let s=String(text||'').trim();
- const escaped=heading.replace(/[.*+?^`{}()|[\\]\\\\]/g,'\\\\$&');
- s=s.replace(new RegExp('^(?:#{1,4}\\\\s*)?'+escaped+'\\\\s*','i'),'').trim();
+ if(s.toLowerCase().startsWith(heading.toLowerCase()))s=s.slice(heading.length).trim();
  return s;
 }
 async function requestAI(message,ctx){const r=await api('analyze',{message,case_context:ctx});return String(r.reply||'').trim()}
