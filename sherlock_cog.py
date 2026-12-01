@@ -41,11 +41,11 @@ class SherlockCog(commands.Cog):
     async def _send_long(self, ctx, text: str):
         text = str(text or "Tiada kandungan diterima.")
         for start in range(0, len(text), 1850):
-            await ctx.send(text[start:start + 1850], allowed_mentions=discord.AllowedMentions.none())
+            await ctx.author.send(text[start:start + 1850], allowed_mentions=discord.AllowedMentions.none())
 
     @commands.group(name="sherlock", invoke_without_command=True)
     async def sherlock(self, ctx):
-        await ctx.send(
+        await ctx.author.send(
             "**SHERLOCK COMMAND CENTER**\n"
             "`!sherlock status` — status ruang cloud\n"
             "`!sherlock kes` — senarai fail kes\n"
@@ -58,13 +58,13 @@ class SherlockCog(commands.Cog):
     async def status(self, ctx):
         try:
             d = await self._call(ctx, "status")
-            await ctx.send(
+            await ctx.author.send(
                 f"**SHERLOCK · STATUS**\nJumlah kes: **{d.get('case_count', 0)}**\n"
                 f"Kes aktif: **{d.get('active_count', 0)}**\nCloud dikemas kini: {d.get('updated_at') or 'Belum diketahui'}",
                 allowed_mentions=discord.AllowedMentions.none()
             )
         except Exception as e:
-            await ctx.send("Sherlock: " + str(e))
+            await ctx.author.send("Sherlock: " + str(e))
 
     @sherlock.command(name="kes")
     async def cases(self, ctx):
@@ -72,31 +72,31 @@ class SherlockCog(commands.Cog):
             d = await self._call(ctx, "cases")
             items = d.get("cases", [])
             if not items:
-                return await ctx.send("Belum ada fail kes dalam Cloud Sherlock.")
+                return await ctx.author.send("Belum ada fail kes dalam Cloud Sherlock.")
             lines = ["**ARKIB KES SHERLOCK**"]
             for c in items:
                 lines.append(f"• **{c.get('title','Kes')}** · {c.get('status','?')} · ID: `{c.get('id','')[:12]}`")
             await self._send_long(ctx, "\n".join(lines))
         except Exception as e:
-            await ctx.send("Sherlock: " + str(e))
+            await ctx.author.send("Sherlock: " + str(e))
 
     @sherlock.command(name="analisis")
     async def analyze(self, ctx, case_id: str, *, question: str):
         try:
-            await ctx.send("Sherlock Intelligence Engine sedang menganalisis kes…")
+            await ctx.author.send("Sherlock Intelligence Engine sedang menganalisis kes…")
             d = await self._call(ctx, "analyze", case_id=case_id, question=question)
             await self._send_long(ctx, "**ANALISIS · " + d.get("case_title", "SHERLOCK") + "**\n\n" + str(d.get("reply", "")))
         except Exception as e:
-            await ctx.send("Sherlock: " + str(e))
+            await ctx.author.send("Sherlock: " + str(e))
 
     @sherlock.command(name="laporan")
     async def report(self, ctx, case_id: str):
         try:
-            await ctx.send("Sherlock sedang menyediakan laporan…")
+            await ctx.author.send("Sherlock sedang menyediakan laporan…")
             d = await self._call(ctx, "report", case_id=case_id)
             await self._send_long(ctx, "**LAPORAN · " + d.get("case_title", "SHERLOCK") + "**\n\n" + str(d.get("reply", "")))
         except Exception as e:
-            await ctx.send("Sherlock: " + str(e))
+            await ctx.author.send("Sherlock: " + str(e))
 
 async def setup(bot: commands.Bot):
     await bot.add_cog(SherlockCog(bot))
