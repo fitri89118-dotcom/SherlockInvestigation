@@ -1,30 +1,27 @@
-# Sherlock Investigation
+# Sherlock Investigation 3.0
 
-Tempat untuk belajar dan mengasah bakat detektif.
+Aplikasi penyiasatan peribadi dalam Bahasa Melayu, mesra telefon Android.
 
-## Versi web
+## Ciri aplikasi
+- Papan pemuka dan fail kes
+- Nota, bukti teks, individu, garis masa dan kesimpulan
+- Terminal AI Chissyy
+- Eksport dan import sandaran JSON (gabung mengikut ID)
+- Migrasi data setempat versi 2.2
+- Mod setempat dan antaramuka sambungan Supabase
 
-Aplikasi web berada dalam `index.html`. Fungsi tersedia: papan pemuka, fail kes, nota, daftar bukti, individu, garis masa, kesimpulan, terminal AI Chissyy, serta eksport/import sandaran JSON.
+## Status penyimpanan
+Mod setempat menyimpan data dalam storan pelayar pada peranti ini. Data setempat tidak disegerakkan antara peranti. Eksport sandaran secara berkala.
 
-## Data dan privasi
+Mod awan memerlukan Edge Function Supabase bernama `sherlock` yang serasi dengan kontrak tindakan `create`, `open`, `load`, `save`, dan `analyze`. **Jangan anggap mod awan sudah aktif sehingga function dan pangkalan data disediakan serta diuji.** Frontend sahaja tidak menyediakan backend tersebut.
 
-Data kes disimpan dalam `localStorage` pelayar pada peranti ini. Eksport sandaran secara berkala. Data tidak disegerakkan antara peranti. Apabila menggunakan AI, teks konteks berkaitan dihantar ke Chissyy Bridge. Token Bridge disimpan dalam `sessionStorage` tab dan tidak dimasukkan ke GitHub.
+Had semasa: muat naik bukti ke Supabase Storage belum dilaksanakan. Elakkan menyimpan fail/gambar besar dalam rekod awan.
 
-Jangan kongsi token Bridge atau gunakan laman pada domain tidak dipercayai. Untuk keselamatan lebih baik, gunakan proksi pelayan dan sesi pengguna sebelum membuka akses kepada orang ramai.
+## Privasi dan keselamatan
+- Jangan masukkan service-role key, token Bridge atau rahsia pelayan ke dalam frontend/GitHub.
+- Gunakan hanya anon/publishable key dalam tetapan frontend.
+- Access code dan token sesi perlu disahkan di backend; jangan buka endpoint awam sebelum perlindungan cubaan kod akses dan pengesahan sesi disediakan.
+- Mesej AI dan konteks kes dihantar kepada Chissyy Bridge apabila analisis AI digunakan.
 
-## Terbitkan dengan GitHub Pages
-
-1. Jadikan repository public jika mahu menggunakan GitHub Pages percuma.
-2. Buka Settings → Pages.
-3. Pada Build and deployment, pilih GitHub Actions.
-4. Workflow `.github/workflows/pages.yml` menerbitkan laman selepas push ke `main`.
-5. Selepas deployment berjaya, masukkan origin HTTPS laman (contohnya `https://NAMA.github.io`) ke `SHERLOCK_ALLOWED_ORIGINS` di FadeHost. Jangan tambah laluan atau slash di hujung.
-
-## Integrasi Chissyy
-
-- Health: `/sherlock/health`
-- Analisis: `/api/sherlock/analyze`
-- Body: `{ "message": "...", "case_context": ... }`
-- Auth: header `X-Sherlock-Token`
-
-Bridge Chissyy perlu membenarkan origin HTTPS laman dalam `SHERLOCK_ALLOWED_ORIGINS`.
+## GitHub Pages
+Workflow tunggal `.github/workflows/pages.yml` menerbitkan laman apabila ada push ke branch `main`. Elakkan menambah workflow Pages kedua kerana ia boleh berlumba dalam deployment yang sama.
