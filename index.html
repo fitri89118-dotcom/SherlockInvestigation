@@ -115,34 +115,46 @@ list('notesList','notes',x=>esc(x.text));list('evidenceList','evidence',x=>esc(x
 function removeEntry(arr,id){const c=current();if(!c)return;c[arr]=(c[arr]||[]).filter(x=>x.id!==id);localSave();renderSubLists(c)}
 function renderAI(){const history=db.chats.ai_history||[];$('chatBox').innerHTML=history.map(m=>`<div class="bubble ${m.role==='user'?'user':'bot'}">${esc(m.text)}</div>`).join('');$('chatBox').scrollTop=$('chatBox').scrollHeight;$('aiCase').innerHTML='<option value="">Tanpa konteks kes</option>'+db.cases.map(c=>`<option value="${c.id}">${esc(c.title||'Kes tanpa tajuk')}</option>`).join('')}
 function contextFor(c){return JSON.stringify({title:c.title,status:c.status,description:c.description,notes:c.notes,evidence:c.evidence,suspects:c.suspects,timeline:c.timeline,conclusion:c.conclusion},null,2)}
-function isLongReportRequest(message){return /(?:laporan|analisis\s+(?:jenayah\s+)?(?:profesional|lengkap|penuh|menyeluruh)|bina\s+analisis|hasilkan\s+laporan|report\s+(?:lengkap|penuh))/i.test(message)}
-function looksIncomplete(text){const s=String(text||'').trim();if(!s)return true;return /(?:\n\s*[-*•]\s*|\n\s*\d+[.)]\s*|\*\s*|:\s*)$/.test(s)||((s.match(/```/g)||[]).length%2===1)}
+function isLongReportRequest(message){return /(?:laporan|analisis\\s+(?:jenayah\\s+)?(?:profesional|lengkap|penuh|menyeluruh)|bina\\s+analisis|hasilkan\\s+laporan|report\\s+(?:lengkap|penuh))/i.test(message)}
+function looksIncomplete(text){
+ const s=String(text||'').trim();
+ if(!s)return true;
+ if(/(?:\\n\\s*[-*•]\\s*|\\n\\s*\\d+[.)]\\s*|\\*\\s*|:\\s*|\\(|\\[|\\b(?:dan|atau|dengan|yang|di|ke|untuk|serta|daripada|kerana|pada|dalam|oleh|adalah|ialah|the|of|and|or|to|with))$/i.test(s))return true;
+ const clean=s.replace(/[\\*_~`>#]+$/g,'').trim();
+ return !/[.!?…]["'’”)]?$/.test(clean);
+}
+function cleanReportPart(text,heading){
+ let s=String(text||'').trim();
+ const escaped=heading.replace(/[.*+?^`{}()|[\\]\\\\]/g,'\\\\$&');
+ s=s.replace(new RegExp('^(?:#{1,4}\\\\s*)?'+escaped+'\\\\s*','i'),'').trim();
+ return s;
+}
 async function requestAI(message,ctx){const r=await api('analyze',{message,case_context:ctx});return String(r.reply||'').trim()}
 async function generateStructuredReport(original,ctx){
  const parts=[
-  ['1/5 · Skop dan fakta','Kenal pasti skop kes. Senaraikan hanya fakta yang benar-benar disokong konteks. Nyatakan maklumat yang tiada.'],
-  ['2/5 · Kronologi','Susun kronologi berdasarkan tarikh dan masa yang benar-benar diberikan. Jangan isi jurang dengan tekaan.'],
-  ['3/5 · Bukti dan nilai pembuktian','Senaraikan setiap bukti yang disebut, sumbernya jika diketahui, apa yang boleh disokong dan batasannya. Jangan cipta bukti mahkamah.'],
-  ['4/5 · Dakwaan, inferens dan jurang','Asingkan dakwaan daripada inferens. Kenal pasti percanggahan hanya jika ada butiran yang benar-benar bercanggah. Senaraikan jurang maklumat dan soalan susulan.'],
-  ['5/5 · Penilaian dan rumusan','Berikan penilaian keseluruhan, tahap keyakinan berserta alasan, batasan sumber dan kesimpulan berhati-hati. Senaraikan sumber hanya jika URL/nama sumber diberikan atau benar-benar diketahui; jangan reka rujukan.']
+  ['1/5 · Skop dan fakta','Nyatakan skop. Senaraikan fakta yang hanya disebut dalam konteks. Labelkan semuanya sebagai “maklumat dalam konteks”, bukan fakta mahkamah yang disahkan secara bebas. Nyatakan apa yang belum disokong dokumen.'],
+  ['2/5 · Kronologi','Susun tarikh dan peristiwa yang disebut sahaja. Bezakan tarikh tepat dengan anggaran tempoh. Jangan simpulkan urutan yang tidak diketahui.'],
+  ['3/5 · Bukti dan nilai pembuktian','Senaraikan bukti yang dinyatakan secara eksplisit sahaja. Jika konteks tidak menyebut bukti perbicaraan, nyatakan tiada butiran bukti mahkamah dibekalkan. Jangan reka DNA, saksi, pengakuan atau dapatan.'],
+  ['4/5 · Dakwaan, inferens dan jurang','Asingkan dakwaan konteks daripada inferens. Jangan sebut sesuatu percanggahan kecuali ada dua butiran yang bercanggah. Senaraikan jurang dan soalan susulan.'],
+  ['5/5 · Penilaian dan rumusan','Beri penilaian terhad kepada konteks, tahap keyakinan dan batasan. Jangan anggap cerita inspirasi Hannibal Lecter sebagai bukti kes pembunuhan. Jangan dakwa sumber luar telah disemak jika tiada.']
  ];
  const output=[];
  for(let i=0;i<parts.length;i++){
   const heading=parts[i][0],task=parts[i][1];
   $('aiStatus').textContent='Sherlock sedang menyiapkan bahagian '+(i+1)+' daripada '+parts.length+'…';
-  const prompt='HASILKAN SATU BAHAGIAN SAHAJA: '+heading+'.\nPermintaan asal: '+original+'\nTugas bahagian ini: '+task+'\nGaya: Sherlock Intelligence Engine — analitikal, objektif, tepat, Bahasa Melayu. Panjang sederhana, lengkap dan terus kepada isi. Jangan ulang bahagian lain. Jika konteks tidak mengandungi maklumat yang diminta, nyatakan “Tidak dinyatakan dalam konteks yang diberikan”. Jangan reka fakta, bukti, sumber atau dapatan mahkamah.';
+  const prompt='HASILKAN SATU BAHAGIAN SAHAJA: '+heading+'.\\nPermintaan asal: '+original+'\\nTugas: '+task+'\\nGaya Sherlock Intelligence Engine: analitikal, objektif, tepat dan profesional. Bahasa Melayu; terjemahkan istilah teknikal dan sertakan istilah asal dalam kurungan apabila berguna. Hadkan kepada 90–120 patah perkataan. Jangan ulang tajuk bahagian. Tamatkan dengan ayat lengkap dan tanda noktah. Jika maklumat tiada, nyatakan “Tidak dinyatakan dalam konteks yang diberikan”. Bezakan maklumat konteks daripada fakta yang disahkan secara bebas. Jangan cipta fakta, bukti, sumber atau keputusan mahkamah.';
   try{
-   let answer=await requestAI(prompt,ctx);
-   if(looksIncomplete(answer)){
-    $('aiStatus').textContent='Menyemak sambungan bahagian '+(i+1)+'…';
-    const continuation='Sambung dan lengkapkan bahagian '+heading+' yang terhenti. Jangan ulang teks yang sudah ada. Teruskan dari hujung teks berikut dan lengkapkan ayat/butiran yang belum selesai.\nTEKS SEPARA:\n'+answer.slice(-4500);
+   let answer=cleanReportPart(await requestAI(prompt,ctx),heading);
+   for(let attempt=0;attempt<2&&looksIncomplete(answer);attempt++){
+    $('aiStatus').textContent='Menyambung bahagian '+(i+1)+' · cubaan '+(attempt+1)+'…';
+    const continuation='Teks bahagian berikut terhenti di tengah ayat atau tidak lengkap. Sambung tepat dari hujungnya, jangan ulang isi atau tajuk, dan lengkapkan bahagian ini dalam maksimum 70 patah perkataan. Akhiri dengan ayat lengkap dan noktah. Kekalkan semua batasan fakta.\\nTEKS TERAKHIR:\\n'+answer.slice(-2200);
     const extra=await requestAI(continuation,ctx);
-    if(extra)answer=answer+'\n'+extra;
+    if(extra)answer=(answer+'\\n'+extra).trim();
    }
-   output.push('### '+heading+'\n'+(answer||'Bahagian ini tidak menghasilkan jawapan.'));
-  }catch(error){output.push('### '+heading+'\nBahagian ini gagal dijana: '+error.message);}
+   output.push('### '+heading+'\\n'+(answer||'Bahagian ini tidak menghasilkan jawapan.'));
+  }catch(error){output.push('### '+heading+'\\nBahagian ini gagal dijana: '+error.message);}
  }
- return 'LAPORAN ANALISIS SHERLOCK INTELLIGENCE ENGINE\n\n'+output.join('\n\n')+'\n\n---\nNota: Laporan ini terhad kepada konteks yang dibekalkan. Maklumat yang tidak disokong ditandakan sebagai tidak diketahui, bukan diandaikan.';
+ return 'LAPORAN ANALISIS SHERLOCK INTELLIGENCE ENGINE\\n\\n'+output.join('\\n\\n')+'\\n\\n---\\nNota: Laporan ini terhad kepada konteks yang dibekalkan. “Maklumat dalam konteks” tidak semestinya fakta mahkamah yang disahkan secara bebas.';
 }
 let aiBusy=false;
 async function sendAI(){
@@ -156,7 +168,7 @@ async function sendAI(){
   if(isLongReportRequest(msg)){answer=await generateStructuredReport(msg,ctx);}
   else{$('aiStatus').textContent='Chissyy sedang menganalisis…';answer=await requestAI(msg,ctx);}
   db.chats.ai_history.push({role:'assistant',text:answer||'Tiada jawapan diterima.',date:new Date().toISOString()});
-  localSave();$('aiStatus').textContent='Analisis selesai'+(isLongReportRequest(msg)?' · laporan berperingkat diproses.':'.');
+  localSave();$('aiStatus').textContent='Analisis selesai'+(isLongReportRequest(msg)?' · 5 bahagian diproses dan disemak.':'.');
  }catch(e){
   db.chats.ai_history.push({role:'assistant',text:'Maaf, analisis gagal: '+e.message,date:new Date().toISOString()});localSave();$('aiStatus').textContent='Semakan sambungan diperlukan.';
  }finally{aiBusy=false;$('sendAI').disabled=false;renderAI();}
