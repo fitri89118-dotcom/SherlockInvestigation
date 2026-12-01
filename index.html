@@ -161,7 +161,7 @@ async function sendAI(){
   db.chats.ai_history.push({role:'assistant',text:'Maaf, analisis gagal: '+e.message,date:new Date().toISOString()});localSave();$('aiStatus').textContent='Semakan sambungan diperlukan.';
  }finally{aiBusy=false;$('sendAI').disabled=false;renderAI();}
 }
-function exportData()(){const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sherlock-sandaran-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
+function exportData(){const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sherlock-sandaran-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
 async function importData(file){try{const p=JSON.parse(await file.text());if(!Array.isArray(p.cases))throw Error('Format sandaran tidak sah.');const map=new Map(db.cases.map(c=>[c.id,c]));p.cases.forEach(c=>map.set(c.id||uid(),c));db.cases=[...map.values()];if(p.chats)db.chats=p.chats;db.chats.ai_history||=[];localSave();toast('Sandaran berjaya digabungkan.')}catch(e){toast(e.message)}}
 $('saveConfig').onclick=()=>{config={url:$('sbUrl').value.trim().replace(/\/$/,''),key:$('sbKey').value.trim()};localStorage.setItem('sbUrl',config.url);localStorage.setItem('sbKey',config.key);toast('Tetapan cloud disimpan.')};
 $('openCloud').onclick=()=>cloudAuth('open');$('createCloud').onclick=()=>cloudAuth('create');$('localMode').onclick=()=>{localLoad();localStorage.setItem('sherlockMode','local');mode='local';enterApp()};
