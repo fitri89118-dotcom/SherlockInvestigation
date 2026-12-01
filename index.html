@@ -115,12 +115,12 @@ list('notesList','notes',x=>esc(x.text));list('evidenceList','evidence',x=>esc(x
 function removeEntry(arr,id){const c=current();if(!c)return;c[arr]=(c[arr]||[]).filter(x=>x.id!==id);localSave();renderSubLists(c)}
 function renderAI(){const history=db.chats.ai_history||[];$('chatBox').innerHTML=history.map(m=>`<div class="bubble ${m.role==='user'?'user':'bot'}">${esc(m.text)}</div>`).join('');$('chatBox').scrollTop=$('chatBox').scrollHeight;$('aiCase').innerHTML='<option value="">Tanpa konteks kes</option>'+db.cases.map(c=>`<option value="${c.id}">${esc(c.title||'Kes tanpa tajuk')}</option>`).join('')}
 function contextFor(c){return JSON.stringify({title:c.title,status:c.status,description:c.description,notes:c.notes,evidence:c.evidence,suspects:c.suspects,timeline:c.timeline,conclusion:c.conclusion},null,2)}
-function isLongReportRequest(message){return /(?:laporan|analisis\\s+(?:jenayah\\s+)?(?:profesional|lengkap|penuh|menyeluruh)|bina\\s+analisis|hasilkan\\s+laporan|report\\s+(?:lengkap|penuh))/i.test(message)}
+function isLongReportRequest(message){return /(?:laporan|analisis\s+(?:jenayah\s+)?(?:profesional|lengkap|penuh|menyeluruh)|bina\s+analisis|hasilkan\s+laporan|report\s+(?:lengkap|penuh))/i.test(message)}
 function looksIncomplete(text){
  const s=String(text||'').trim();
  if(!s)return true;
- if(/(?:\\n\\s*[-*•]\\s*|\\n\\s*\\d+[.)]\\s*|\\*\\s*|:\\s*|\\(|\\[|\\b(?:dan|atau|dengan|yang|di|ke|untuk|serta|daripada|kerana|pada|dalam|oleh|adalah|ialah|the|of|and|or|to|with))$/i.test(s))return true;
- const clean=s.replace(/[\\*_~`>#]+$/g,'').trim();
+ if(/(?:\(|\[|:)$/.test(s)||/\b(?:dan|atau|dengan|yang|di|ke|untuk|serta|daripada|kerana|pada|dalam|oleh|adalah|ialah|the|of|and|or|to|with)$/i.test(s)||/\n\s*(?:[-*•]|\d+[.)])\s*$/.test(s))return true;
+ const clean=s.replace(/[*_~`>#]+$/g,'').trim();
  return !/[.!?…]["'’”)]?$/.test(clean);
 }
 function cleanReportPart(text,heading){
