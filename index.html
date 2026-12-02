@@ -156,7 +156,8 @@ function looksIncomplete(text){
  if(!s)return true;
  if(/(?:\(|\[|:)$/.test(s)||/\b(?:dan|atau|dengan|yang|di|ke|untuk|serta|daripada|kerana|pada|dalam|oleh|adalah|ialah|the|of|and|or|to|with)$/i.test(s)||/\n\s*(?:[-*•]|\d+[.)])\s*$/.test(s))return true;
  const clean=s.replace(/[*_~`>#]+$/g,'').trim();
- return !/[.!?…]["'’”)]?$/.test(clean);
+ if(/(?:…|\.{2,})["'’”)]?$/.test(clean))return true;
+ return !/[.!?]["'’”)]?$/.test(clean);
 }
 function cleanReportPart(text,heading){
  let s=String(text||'').trim();
