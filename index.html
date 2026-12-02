@@ -185,6 +185,7 @@ async function generateStructuredReport(original,ctx){
     const extra=await requestAI(continuation,ctx);
     if(extra)answer=(answer+'\n'+extra).trim();
    }
+   if(looksIncomplete(answer))answer+='\n\n[Amaran: sambungan automatik belum berjaya melengkapkan bahagian akhir. Jangan anggap ayat terakhir sebagai rumusan muktamad.]';
    output.push('### '+heading+'\n'+(answer||'Bahagian ini tidak menghasilkan jawapan.'));
   }catch(error){output.push('### '+heading+'\nBahagian ini gagal dijana: '+error.message);}
  }
@@ -254,7 +255,7 @@ function renderPsychology(){
  const cats=[...new Set(PSI_TOPICS.map(x=>x.k))],sel=$('psiCategory'),old=sel.value;
  sel.innerHTML='<option value="">Semua bidang</option>'+cats.map(c=>'<option>'+esc(c)+'</option>').join('');
  if(cats.includes(old))sel.value=old;
- const learned=psiState(),count=Object.keys(learned).filter(k=>learned[k]).length;
+ const learned=psiState(),count=PSI_TOPICS.filter(x=>!!learned[x.n]).length;
  $('psiCount').textContent=count+' / '+PSI_TOPICS.length+' topik dipelajari';
  $('psiBar').style.width=(count/PSI_TOPICS.length*100)+'%';
  const q=$('psiSearch').value.toLowerCase(),cat=sel.value;
