@@ -106,7 +106,7 @@ h1{font-size:clamp(25px,5vw,36px);line-height:1.15;margin:8px 0}h2{font-size:20p
     <p class="muted">Konsep psikologi membantu membina soalan dan hipotesis, bukan membaca fikiran atau menentukan seseorang bersalah. Satu tingkah laku, ekspresi muka, gaya bercakap atau skor personaliti tidak boleh membuktikan penipuan, diagnosis atau kecenderungan melakukan jenayah. Nilai bukti yang boleh disahkan, konteks dan penjelasan alternatif.</p>
   </div>
 </section>
-\n<section id="settings" class="section">
+<section id="settings" class="section">
   <p class="gold" style="font-size:11px;letter-spacing:.15em">KONFIGURASI</p><h1>Tetapan</h1>
   <div class="card"><h2>Sandaran data</h2><p class="muted">Eksport fail kes dan sejarah AI ke JSON. Import akan menggabungkan kes berdasarkan ID.</p><div class="row"><button id="exportBtn">Eksport sandaran</button><button id="importBtn">Import sandaran</button><input id="importFile" type="file" accept="application/json" class="hidden"></div></div>
   <div class="card"><h2>Sambungan cloud</h2><label>Supabase Project URL</label><input id="settingsUrl"><label>Supabase anon / publishable key</label><input id="settingsKey"><div class="row" style="margin-top:12px"><button id="saveSettings">Simpan sambungan</button><button id="syncNow">Segerakkan sekarang</button></div><p class="muted">Jangan masukkan service-role key atau rahsia backend.</p></div>
@@ -262,7 +262,7 @@ function openPsi(i){
  $('psiDetail').scrollIntoView({behavior:'smooth',block:'start'});
 }
 $('psiSearch').addEventListener('input',renderPsychology);$('psiCategory').addEventListener('change',renderPsychology);
-\nfunction exportData(){const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sherlock-sandaran-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
+function exportData(){const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sherlock-sandaran-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
 async function importData(file){try{const p=JSON.parse(await file.text());if(!Array.isArray(p.cases))throw Error('Format sandaran tidak sah.');const map=new Map(db.cases.map(c=>[c.id,c]));p.cases.forEach(c=>map.set(c.id||uid(),c));db.cases=[...map.values()];if(p.chats)db.chats=p.chats;db.chats.ai_history||=[];localSave();toast('Sandaran berjaya digabungkan.')}catch(e){toast(e.message)}}
 $('saveConfig').onclick=()=>{config={url:$('sbUrl').value.trim().replace(/\/$/,''),key:$('sbKey').value.trim()};localStorage.setItem('sbUrl',config.url);localStorage.setItem('sbKey',config.key);toast('Tetapan cloud disimpan.')};
 $('openCloud').onclick=()=>cloudAuth('open');$('createCloud').onclick=()=>cloudAuth('create');$('localMode').onclick=()=>{localLoad();localStorage.setItem('sherlockMode','local');mode='local';enterApp()};
