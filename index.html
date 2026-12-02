@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c111b"><meta name="description" content="Sherlock Investigation — ruang penyiasatan peribadi">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Sherlock Investigation 3.0</title>
+<title>Sherlock Investigation 3.1</title>
 <style>
 :root{color-scheme:dark;--bg:#0a0f18;--panel:#111a28;--panel2:#172235;--line:#29374d;--muted:#9aabc2;--txt:#edf3fb;--gold:#d9b56d;--blue:#84b7ff;--red:#ff8585;--green:#8ed6ad}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#17243a 0,#0a0f18 55%);color:var(--txt);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
@@ -18,6 +18,17 @@ nav{display:flex;gap:8px;overflow:auto;padding:12px 0 16px}nav button{white-spac
 h1{font-size:clamp(25px,5vw,36px);line-height:1.15;margin:8px 0}h2{font-size:20px;margin:4px 0 12px}h3{font-size:16px}.section{display:none}.section.active{display:block}.split{display:grid;grid-template-columns:1fr 1fr;gap:12px}.list{display:grid;gap:8px}.entry{background:#0c1421;border:1px solid var(--line);padding:11px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}.entry small{color:var(--muted)}.chat{height:min(52vh,460px);overflow:auto;display:flex;flex-direction:column;gap:9px;padding:10px;background:#0a111d;border:1px solid var(--line);border-radius:14px}.bubble{max-width:92%;padding:11px 13px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere}.user{align-self:flex-end;background:#263c59}.bot{align-self:flex-start;background:#172235}.foot{font-size:12px;color:var(--muted);text-align:center;padding:20px}
 #gate{max-width:520px;margin:8vh auto;padding:24px}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#24354b;border:1px solid var(--line);padding:10px 16px;border-radius:12px;z-index:20;max-width:90%;display:none}
 @media(max-width:650px){.split{grid-template-columns:1fr}header{padding-top:env(safe-area-inset-top)}main{padding-top:12px}.card{padding:14px}}
+
+/* Psychology Lab */
+.psi-hero{background:linear-gradient(130deg,#251b24,#111a28);border:1px solid #5a3946;border-radius:18px;padding:17px;margin:12px 0}
+.psi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
+.psi-card{background:#101a29;border:1px solid var(--line);border-radius:14px;padding:14px}
+.psi-card h3{margin:5px 0 8px;color:var(--gold);font-size:16px;text-transform:none;letter-spacing:0}
+.psi-tag{display:inline-block;border:1px solid #6b4655;color:#e9b6c2;border-radius:30px;padding:3px 8px;font-size:11px;margin:2px 4px 5px 0}
+.psi-detail{white-space:pre-wrap;line-height:1.65}
+.psi-toolbar{display:grid;grid-template-columns:1fr 180px;gap:8px}
+.psi-progress{height:7px;background:#273448;border-radius:10px;overflow:hidden}.psi-progress i{display:block;height:100%;background:var(--gold)}
+@media(max-width:560px){.psi-toolbar{grid-template-columns:1fr}}
 </style></head>
 <body>
 <div id="gate" class="card">
@@ -38,9 +49,9 @@ h1{font-size:clamp(25px,5vw,36px);line-height:1.15;margin:8px 0}h2{font-size:20p
   <p class="muted" id="gateMsg"></p>
 </div>
 <div id="app" class="hidden">
-<header><div class="brand">SHERLOCK <span class="gold">INVESTIGATION</span><small>PRIVATE CASEWORKSPACE · 3.0</small></div><div class="row"><span class="pill" id="modeTag">LOKAL</span><button id="lockBtn">Kunci</button></div></header>
+<header><div class="brand">SHERLOCK <span class="gold">INVESTIGATION</span><small>PRIVATE CASEWORKSPACE · 3.1</small></div><div class="row"><span class="pill" id="modeTag">LOKAL</span><button id="lockBtn">Kunci</button></div></header>
 <main>
-<nav><button class="active" data-tab="home">Utama</button><button data-tab="cases">Fail Kes</button><button data-tab="ai">AI Chissyy</button><button data-tab="settings">Tetapan</button></nav>
+<nav><button class="active" data-tab="home">Utama</button><button data-tab="cases">Fail Kes</button><button data-tab="ai">AI Chissyy</button><button data-tab="psychology">Psychology Lab</button><button data-tab="settings">Tetapan</button></nav>
 <section id="home" class="section active">
   <p class="gold" style="letter-spacing:.16em;font-size:11px">PUSAT KAWALAN</p><h1>Selamat datang, detektif.</h1><p class="muted">Semua petunjuk bermula dengan satu pemerhatian.</p>
   <div class="grid"><div class="card"><div class="muted">Jumlah kes</div><div class="stat" id="statCases">0</div></div><div class="card"><div class="muted">Kes aktif</div><div class="stat" id="statActive">0</div></div><div class="card"><div class="muted">Nota & petunjuk</div><div class="stat" id="statNotes">0</div></div></div>
@@ -74,14 +85,35 @@ h1{font-size:clamp(25px,5vw,36px);line-height:1.15;margin:8px 0}h2{font-size:20p
   <div class="row" style="margin-top:10px"><input id="aiInput" placeholder="Tanya Chissyy…" style="flex:1"><button class="primary" id="sendAI">Hantar</button></div>
   <p class="muted" id="aiStatus"></p>
 </section>
-<section id="settings" class="section">
+
+<section id="psychology" class="section">
+  <p class="gold" style="font-size:11px;letter-spacing:.15em">BEHAVIORAL SCIENCE & CRIMINAL PSYCHOLOGY</p>
+  <h1>Psychology Lab</h1>
+  <p class="muted">Ruang rujukan untuk memahami tingkah laku manusia, psikologi jenayah dan kaedah penyiasatan. Pilih topik untuk membaca konsep, contoh dan kegunaannya dalam analisis.</p>
+  <div class="psi-hero">
+    <div class="between"><b>Perkembangan pembelajaran</b><span class="pill" id="psiCount">0 topik dipelajari</span></div>
+    <div class="psi-progress" style="margin:10px 0"><i id="psiBar" style="width:0%"></i></div>
+    <small class="muted">Tandakan topik selepas selesai membaca. Rekod disimpan dalam data Sherlock dan disegerakkan bersama cloud apabila mod cloud aktif.</small>
+  </div>
+  <div class="psi-toolbar">
+    <input id="psiSearch" placeholder="Cari psikologi, tingkah laku, jenayah…">
+    <select id="psiCategory"><option value="">Semua bidang</option></select>
+  </div>
+  <div id="psiDetail" class="card hidden" style="margin-top:12px"></div>
+  <div id="psiList" class="psi-grid"></div>
+  <div class="card" style="margin-top:14px">
+    <h2>Nota penting penyiasat</h2>
+    <p class="muted">Konsep psikologi membantu membina soalan dan hipotesis, bukan membaca fikiran atau menentukan seseorang bersalah. Satu tingkah laku, ekspresi muka, gaya bercakap atau skor personaliti tidak boleh membuktikan penipuan, diagnosis atau kecenderungan melakukan jenayah. Nilai bukti yang boleh disahkan, konteks dan penjelasan alternatif.</p>
+  </div>
+</section>
+\n<section id="settings" class="section">
   <p class="gold" style="font-size:11px;letter-spacing:.15em">KONFIGURASI</p><h1>Tetapan</h1>
   <div class="card"><h2>Sandaran data</h2><p class="muted">Eksport fail kes dan sejarah AI ke JSON. Import akan menggabungkan kes berdasarkan ID.</p><div class="row"><button id="exportBtn">Eksport sandaran</button><button id="importBtn">Import sandaran</button><input id="importFile" type="file" accept="application/json" class="hidden"></div></div>
   <div class="card"><h2>Sambungan cloud</h2><label>Supabase Project URL</label><input id="settingsUrl"><label>Supabase anon / publishable key</label><input id="settingsKey"><div class="row" style="margin-top:12px"><button id="saveSettings">Simpan sambungan</button><button id="syncNow">Segerakkan sekarang</button></div><p class="muted">Jangan masukkan service-role key atau rahsia backend.</p></div>
   <div class="card"><h2>Status penyimpanan</h2><p id="syncStatus" class="muted">Belum disegerakkan.</p><button id="switchLocal">Tukar ke mod lokal</button></div>
   <div class="card"><h2>Privasi</h2><p class="muted">Kod akses tidak disimpan dalam aplikasi. Sesi cloud disimpan pada peranti sehingga tamat tempoh atau anda kunci ruang. Simpan kod akses di tempat selamat.</p></div>
 </section>
-<div class="foot">SHERLOCK INVESTIGATION 3.0 · Simpan fakta. Uji teori. Cari kebenaran.</div>
+<div class="foot">SHERLOCK INVESTIGATION 3.1 · Simpan fakta. Uji teori. Cari kebenaran.</div>
 </main></div><div class="toast" id="toast"></div>
 <script>
 const $=id=>document.getElementById(id), KEY='sherlock_inv_30', SESSION='sherlockSession';
@@ -99,7 +131,7 @@ function enterApp(){mode=localStorage.getItem('sherlockMode')||'local';$('gate')
 async function cloudAuth(action){let code=$('accessCode').value.trim();if(code.length<10)return showGate('Kod akses perlu sekurang-kurangnya 10 aksara.');try{const r=await api(action,{access_code:code},false);session=r.session;localStorage.setItem(SESSION,session);localStorage.setItem('sherlockMode','cloud');mode='cloud';if(action==='create'){await api('save',{payload:{cases:db.cases,chats:db.chats}})}else await syncCloud();$('accessCode').value='';enterApp();toast(action==='create'?'Ruang cloud berjaya dicipta.':'Ruang cloud dibuka.')}catch(e){showGate(e.message)}}
 async function syncCloud(){const r=await api('load');const p=r.payload||{};db.cases=Array.isArray(p.cases)?p.cases:[];db.chats=p.chats||{};db.chats.ai_history ||= [];localStorage.setItem(KEY,JSON.stringify(db));renderAll();$('syncStatus').textContent='Cloud disegerakkan · '+(r.updated_at||'');}
 let saveTimer;async function cloudSave(){clearTimeout(saveTimer);$('syncStatus').textContent='Menyimpan ke cloud…';saveTimer=setTimeout(async()=>{try{await api('save',{payload:{cases:db.cases,chats:db.chats}});$('syncStatus').textContent='Semua perubahan disimpan ke cloud.'}catch(e){$('syncStatus').textContent='Gagal sync: '+e.message;toast('Data lokal selamat, sync cloud gagal.')}} ,650)}
-function renderAll(){const cases=db.cases;$('statCases').textContent=cases.length;$('statActive').textContent=cases.filter(c=>c.status==='Aktif').length;$('statNotes').textContent=cases.reduce((n,c)=>n+(c.notes||[]).length+(c.evidence||[]).length,0);const sorted=[...cases].sort((a,b)=>(b.updated||b.created||'').localeCompare(a.updated||a.created||''));$('recentCases').innerHTML=sorted.slice(0,4).map(caseCard).join('')||'<p class="muted">Belum ada fail kes. Mulakan dengan mencipta kes pertama.</p>';renderCaseList();renderAI()}
+function renderAll(){renderPsychology();const cases=db.cases;$('statCases').textContent=cases.length;$('statActive').textContent=cases.filter(c=>c.status==='Aktif').length;$('statNotes').textContent=cases.reduce((n,c)=>n+(c.notes||[]).length+(c.evidence||[]).length,0);const sorted=[...cases].sort((a,b)=>(b.updated||b.created||'').localeCompare(a.updated||a.created||''));$('recentCases').innerHTML=sorted.slice(0,4).map(caseCard).join('')||'<p class="muted">Belum ada fail kes. Mulakan dengan mencipta kes pertama.</p>';renderCaseList();renderAI()}
 function caseCard(c){return `<div class="caseitem"><div class="between"><span class="pill">${esc(c.status||'Aktif')}</span><small class="muted">${esc(c.created||'')}</small></div><h3>${esc(c.title||'Kes tanpa tajuk')}</h3><p class="muted">${esc((c.description||'Tiada ringkasan').slice(0,130))}</p><button onclick="editCase('${c.id}')">Buka fail →</button></div>`}
 function renderCaseList(){const q=$('caseSearch').value?.toLowerCase()||'';$('caseList').innerHTML=db.cases.filter(c=>(c.title+' '+c.description).toLowerCase().includes(q)).map(caseCard).join('')||'<p class="muted">Tiada kes ditemui.</p>'}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -128,7 +160,7 @@ function cleanReportPart(text,heading){
  if(s.toLowerCase().startsWith(heading.toLowerCase()))s=s.slice(heading.length).trim();
  return s;
 }
-async function requestAI(message,ctx){const r=await api('analyze',{message,case_context:ctx});return String(r.reply||'').trim()}
+async function requestAI(message,ctx){const guard="\n\nARAHAN ANALISIS PSIKOLOGI SHERLOCK: Jika relevan dengan soalan, gunakan konsep Psychology Lab secara berhati-hati. Bezakan fakta, pemerhatian, inferens dan hipotesis. Jangan diagnosis individu sebenar, jangan simpulkan seseorang psikopat/ASPD atau penipu daripada satu ciri, dan jangan anggap bahasa badan sebagai pengesan bohong. Sertakan penjelasan alternatif, had maklumat dan sumber jika tersedia. Bagi karakter fiksyen, nyatakan bahawa analisis berdasarkan gambaran dalam karya.";const r=await api('analyze',{message:message+guard,case_context:ctx});return String(r.reply||'').trim()}
 async function generateStructuredReport(original,ctx){
  const parts=[
   ['1/5 · Skop dan fakta','Nyatakan skop. Senaraikan fakta yang hanya disebut dalam konteks. Labelkan semuanya sebagai “maklumat dalam konteks”, bukan fakta mahkamah yang disahkan secara bebas. Nyatakan apa yang belum disokong dokumen.'],
@@ -172,7 +204,65 @@ async function sendAI(){
   db.chats.ai_history.push({role:'assistant',text:'Maaf, analisis gagal: '+e.message,date:new Date().toISOString()});localSave();$('aiStatus').textContent='Semakan sambungan diperlukan.';
  }finally{aiBusy=false;$('sendAI').disabled=false;renderAI();}
 }
-function exportData(){const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sherlock-sandaran-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
+
+const PSI_TOPICS = [
+{n:"Confirmation bias",k:"Bias kognitif penyiasat",d:"Kecenderungan mencari dan mentafsir maklumat yang menyokong kepercayaan awal sambil mengecilkan bukti yang bercanggah.",e:"Penyiasat yakin A ialah pelaku lalu lebih mengingati petunjuk yang menunjuk kepada A dan mengabaikan alibi yang perlu diuji.",u:"Catat hipotesis alternatif, cari bukti yang boleh menyangkal teori sendiri, dan minta semakan bebas."},
+{n:"Fundamental attribution error",k:"Bias kognitif penyiasat",d:"Kita cenderung menerangkan tindakan orang lain melalui sifat peribadi dan meremehkan keadaan sekeliling.",e:"Seseorang kelihatan dingin ketika ditemu bual. Itu tidak membuktikan dia tidak berempati atau bersalah; keletihan, trauma atau tekanan mungkin mempengaruhi respons.",u:"Pertimbangkan faktor situasi dan konteks sebelum membuat tafsiran karakter."},
+{n:"Anchoring effect",k:"Bias kognitif penyiasat",d:"Maklumat pertama yang diterima boleh menjadi sauh yang mempengaruhi penilaian seterusnya walaupun maklumat baharu muncul.",e:"Label awal media tentang suspek boleh mempengaruhi cara saksi dan penyiasat menilai bukti berikutnya.",u:"Asingkan fakta primer daripada label awal. Nilai setiap bukti tanpa bergantung pada andaian pertama."},
+{n:"Availability heuristic",k:"Bias kognitif penyiasat",d:"Kita menilai sesuatu sebagai lebih lazim atau mungkin apabila contoh mudah terlintas dalam ingatan.",e:"Kes jenayah terkenal yang baru ditonton boleh membuat seseorang menganggap corak sama berlaku dalam kes lain walaupun statistik tidak menyokongnya.",u:"Semak kadar asas, data dan rekod sebenar; jangan jadikan kes sensasi sebagai ukuran umum."},
+{n:"Halo effect",k:"Persepsi sosial",d:"Satu ciri yang menonjol boleh mempengaruhi penilaian terhadap ciri lain yang tidak berkaitan.",e:"Individu yang petah dan berpenampilan kemas mungkin dianggap jujur tanpa bukti tentang kejujurannya.",u:"Nilai kenyataan, tindakan dan bukti secara berasingan daripada rupa atau karisma."},
+{n:"Fundamental memory reconstruction",k:"Memori & keterangan saksi",d:"Ingatan bukan rakaman video. Ia dibina semula dan boleh berubah akibat masa, soalan, maklumat selepas kejadian serta jangkaan.",e:"Saksi mungkin yakin terhadap butiran yang sebenarnya dipengaruhi perbualan selepas kejadian.",u:"Rekod keterangan awal dengan kata-kata saksi sendiri, elakkan soalan memimpin dan dokumentasikan bila maklumat diperoleh."},
+{n:"Misinformation effect",k:"Memori & keterangan saksi",d:"Maklumat mengelirukan yang diterima selepas peristiwa boleh mengubah ingatan seseorang tentang peristiwa asal.",e:"Selepas mendengar orang lain menyebut kereta berwarna merah, saksi mungkin kemudian mengingati warna itu walaupun tidak pasti pada awalnya.",u:"Asingkan ingatan asal daripada maklumat yang diterima kemudian. Rekod sumber setiap butiran."},
+{n:"Weapon focus effect",k:"Memori & keterangan saksi",d:"Kehadiran senjata yang mengancam boleh menarik perhatian saksi sehingga butiran lain, seperti wajah, kurang diingati.",e:"Saksi mengingati pisau dengan jelas tetapi tidak dapat menerangkan pakaian atau wajah individu.",u:"Jangan anggap ketidakpastian tentang butiran sampingan sebagai bukti saksi berbohong."},
+{n:"Stress and memory",k:"Memori & keterangan saksi",d:"Tekanan boleh mengubah perhatian dan ingatan. Kesannya bergantung pada tahap tekanan, masa, individu dan jenis maklumat.",e:"Seseorang yang melalui kejadian menakutkan mungkin mengingati beberapa butiran dengan jelas tetapi keliru tentang urutan masa.",u:"Dapatkan keterangan dengan tenang dan jangan memaksa saksi mengisi jurang ingatan."},
+{n:"False confession",k:"Temu bual & pengakuan",d:"Pengakuan palsu boleh berlaku melalui tekanan, keletihan, kekeliruan, pujukan, salah faham atau faktor kerentanan tertentu.",e:"Pengakuan yang diberikan selepas sesi panjang tanpa rehat perlu dinilai bersama rakaman temu bual dan bukti bebas.",u:"Periksa keadaan temu bual, akses kepada maklumat kes, rakaman penuh dan sama ada butiran pengakuan disahkan secara bebas."},
+{n:"Suggestibility",k:"Temu bual & pengakuan",d:"Sesetengah individu lebih mudah dipengaruhi oleh soalan memimpin, autoriti atau maklumat yang dicadangkan orang lain.",e:"Soalan seperti “dia memakai jaket hitam, betul?” boleh mempengaruhi jawapan saksi yang pada asalnya tidak pasti.",u:"Gunakan soalan terbuka dan neutral. Bezakan apa yang individu ingat sendiri daripada apa yang dicadangkan."},
+{n:"Cognitive interview",k:"Temu bual & pengakuan",d:"Pendekatan temu bual saksi yang membantu mengingat semula konteks dan pengalaman tanpa memimpin jawapan.",e:"Saksi diminta menerangkan semula suasana, susunan kejadian dan apa yang benar-benar diingati dengan caranya sendiri.",u:"Utamakan soalan terbuka, beri masa, elakkan gangguan dan rekod jawapan tepat. Kaedah perlu dikendalikan oleh pihak terlatih."},
+{n:"Psychopathy: construct and limits",k:"Psikologi jenayah",d:"Psikopati ialah konstruk penyelidikan/klinikal yang merangkumi ciri interpersonal, emosi dan tingkah laku. Ia bukan label yang boleh ditentukan melalui satu tindakan atau ujian internet.",e:"Sikap dingin atau kurang ekspresi emosi sahaja tidak cukup untuk menyimpulkan seseorang psikopat.",u:"Gunakan istilah dengan cermat, rujuk penilaian profesional dan jangan samakan psikopati dengan pembunuh bersiri."},
+{n:"Antisocial Personality Disorder (ASPD)",k:"Psikologi jenayah",d:"ASPD ialah diagnosis klinikal dengan kriteria tertentu dan sejarah perkembangan. Ia tidak boleh didiagnosis daripada laporan media atau beberapa tingkah laku terpencil.",e:"Pelanggaran peraturan sekali-sekala tidak mencukupi untuk membuat diagnosis ASPD.",u:"Dalam kajian kes, nyatakan diagnosis hanya jika sumber klinikal yang boleh dipercayai menyatakannya. Jika tidak, bincangkan tingkah laku yang didokumenkan sahaja."},
+{n:"Criminal behavior is multifactorial",k:"Psikologi jenayah",d:"Tingkah laku jenayah tidak mempunyai satu punca universal. Faktor individu, perkembangan, sosial, ekonomi, persekitaran dan peluang boleh berinteraksi.",e:"Dua individu dengan pengalaman sukar yang serupa boleh membuat pilihan hidup yang sangat berbeza.",u:"Elakkan penjelasan tunggal seperti “masa kecil susah menyebabkan seseorang menjadi penjenayah”."},
+{n:"Social learning theory",k:"Psikologi jenayah",d:"Tingkah laku boleh dipelajari melalui pemerhatian, peniruan, ganjaran dan norma kumpulan. Ini menerangkan satu laluan pengaruh, bukan takdir.",e:"Seseorang mungkin meniru tingkah laku agresif yang sering diberi ganjaran dalam persekitarannya.",u:"Kaji model sosial, pengukuhan dan konteks; jangan anggap pendedahan kepada keganasan pasti menghasilkan keganasan."},
+{n:"Moral disengagement",k:"Psikologi jenayah",d:"Cara seseorang merasionalisasikan tindakan yang memudaratkan supaya konflik moral terasa lebih kecil, contohnya menyalahkan mangsa atau mengecilkan kesan.",e:"Pelaku berkata “semua orang buat begitu” atau “mangsa memang patut menerimanya”.",u:"Analisis bahasa dan justifikasi sebagai petunjuk naratif; ia bukan bukti tunggal tentang motif atau kesalahan."},
+{n:"Neutralization techniques",k:"Psikologi jenayah",d:"Strategi justifikasi seperti menafikan tanggungjawab, menafikan kecederaan, menyalahkan mangsa atau menyerang pihak yang mengkritik.",e:"Individu mengakui perbuatan tetapi mendakwa tiada siapa tercedera atau menyalahkan keadaan.",u:"Rekod kenyataan tepat dan bandingkan dengan bukti serta kesan sebenar. Jangan anggap semua penjelasan sebagai pengakuan."},
+{n:"Aggression and situational triggers",k:"Psikologi jenayah",d:"Agresi dipengaruhi gabungan faktor emosi, pembelajaran, keadaan, bahan, tekanan dan persekitaran. Tiada satu pencetus yang menjelaskan semua kes.",e:"Konflik yang meningkat boleh melibatkan provokasi, salah tafsir, tekanan dan faktor lain.",u:"Susun kronologi dan konteks; bezakan pencetus, faktor risiko dan sebab yang belum diketahui."},
+{n:"Coercive control",k:"Penderaan & tingkah laku",d:"Corak tindakan berulang untuk mengawal, mengasingkan, menakutkan atau mengehadkan kebebasan pasangan/individu lain. Ia dinilai sebagai pola, bukan satu insiden terpencil sahaja.",e:"Mengawal komunikasi, kewangan, pergerakan dan hubungan sosial secara berterusan.",u:"Dokumentasikan pola, tarikh, kesan dan sumber. Utamakan keselamatan mangsa dan rujukan kepada bantuan profesional."},
+{n:"Trauma responses",k:"Penderaan & tingkah laku",d:"Selepas pengalaman traumatik, seseorang mungkin menunjukkan respons berbeza seperti berjaga-jaga, mengelak, kebas emosi atau sukar mengingati sebahagian peristiwa.",e:"Mangsa mungkin kelihatan tenang, bercakap tidak tersusun atau lambat mendedahkan kejadian.",u:"Tiada satu gaya reaksi yang membuktikan trauma atau penipuan. Elakkan menyalahkan mangsa dan gunakan pendekatan sensitif trauma."},
+{n:"Deception detection limits",k:"Analisis tingkah laku",d:"Tiada satu gerak tubuh, pandangan mata, nada suara atau tanda gelisah yang boleh mengesan penipuan dengan tepat secara konsisten.",e:"Mengelak pandangan mata boleh berlaku kerana budaya, kebimbangan, neurokepelbagaian atau rasa tidak selesa.",u:"Jangan “baca bahasa badan” sebagai alat pengesan bohong. Semak konsistensi kenyataan dengan bukti bebas."},
+{n:"Behavioral profiling limits",k:"Analisis tingkah laku",d:"Profil tingkah laku menghasilkan hipotesis berdasarkan pola dan konteks, tetapi tidak mengenal pasti pelaku secara pasti.",e:"Corak pemilihan lokasi dalam beberapa kejadian mungkin membantu membina soalan siasatan, tetapi tidak membuktikan identiti seseorang.",u:"Nyatakan tahap ketidakpastian, elakkan stereotaip dan uji profil terhadap bukti yang boleh disahkan."},
+{n:"Routine activity theory",k:"Kriminologi",d:"Satu jenayah boleh menjadi lebih berkemungkinan apabila pelaku bermotivasi, sasaran sesuai dan ketiadaan pengawal berkesan bertemu dalam masa dan tempat yang sama.",e:"Peluang dan keadaan persekitaran boleh mempengaruhi risiko kecurian tanpa menjelaskan keseluruhan motif pelaku.",u:"Gunakan teori untuk memahami peluang dan pencegahan, bukan untuk menuduh individu."},
+{n:"Strain theory",k:"Kriminologi",d:"Tekanan sosial atau halangan mencapai matlamat yang dianggap penting boleh menjadi salah satu faktor risiko bagi sesetengah bentuk penyimpangan.",e:"Tekanan ekonomi mungkin menjadi konteks dalam kajian kes, tetapi majoriti orang yang mengalami tekanan tidak melakukan jenayah.",u:"Letakkan faktor struktur dalam konteks dan jangan jadikan kemiskinan atau latar belakang sebagai label suspek."},
+{n:"Bystander effect",k:"Psikologi sosial",d:"Dalam sesetengah keadaan, kehadiran ramai orang boleh mengurangkan rasa tanggungjawab individu untuk bertindak kerana tanggungjawab terasa tersebar.",e:"Saksi kejadian kecemasan mungkin menyangka orang lain sudah meminta bantuan.",u:"Apabila mengkaji saksi, lihat apa yang mereka nampak, faham dan mampu lakukan pada masa itu."},
+{n:"Fundamental attribution error",k:"Bias kognitif penyiasat",d:"Menilai tindakan orang lain sebagai sifat kekal tanpa menimbang keadaan.",e:"Saksi yang tidak segera membantu tidak semestinya tidak peduli; mungkin dia tidak sedar kejadian atau takut.",u:"Jangan membuat kesimpulan moral tanpa menguji keadaan sebenar."},
+{n:"Big Five (OCEAN)",k:"Personaliti & perbezaan individu",d:"Model personaliti lima dimensi: keterbukaan, ketelitian, ekstraversi, kesepakatan dan neurotisisme. Ia menggambarkan spektrum sifat, bukan jenis manusia yang mutlak.",e:"Seseorang boleh teliti tetapi pendiam; kedua-dua ciri itu tidak menentukan sama ada dia akan melakukan jenayah.",u:"Gunakan untuk memahami perbezaan individu secara umum, bukan meramal kesalahan atau menilai seseorang sebagai berbahaya."},
+{n:"Locus of control",k:"Personaliti & perbezaan individu",d:"Kepercayaan tentang sejauh mana hasil dipengaruhi tindakan sendiri atau faktor luar. Ia berubah mengikut konteks dan bukan alat mengenal pasti penjenayah.",e:"Individu mungkin mengaitkan kejayaan dengan usaha dan kegagalan dengan keadaan.",u:"Gunakan sebagai konsep memahami naratif diri, bukan bukti motif."},
+{n:"Fight, flight, freeze and fawn",k:"Emosi & tekanan",d:"Respons automatik terhadap ancaman boleh melibatkan melawan, melarikan diri, membeku atau cuba meredakan ancaman. Reaksi berbeza antara individu.",e:"Mangsa mungkin tidak melawan atau melarikan diri ketika kejadian kerana respons beku.",u:"Jangan tafsir ketiadaan tentangan sebagai persetujuan atau bukti kejadian tidak berlaku."},
+{n:"Cognitive reappraisal",k:"Emosi & tekanan",d:"Menilai semula makna sesuatu keadaan untuk memahami emosi dan respons dengan lebih seimbang.",e:"Saksi yang kelihatan marah mungkin sebenarnya takut atau tertekan.",u:"Pertimbangkan lebih daripada satu penjelasan tanpa menafikan pengalaman individu."},
+{n:"Rumination",k:"Emosi & tekanan",d:"Pemikiran berulang tentang peristiwa atau kesilapan tanpa menghasilkan penyelesaian.",e:"Individu mengulang-ulang kejadian traumatik atau konflik dalam fikirannya.",u:"Fahami sebagai kemungkinan pengalaman psikologi; jangan simpulkan motif atau diagnosis daripada satu petunjuk."},
+{n:"Attachment theory",k:"Perkembangan & hubungan",d:"Teori tentang pola hubungan dan rasa selamat yang terbentuk melalui pengalaman hubungan awal dan pengalaman kemudian.",e:"Pola kelekatan mungkin membantu memahami dinamika hubungan, tetapi tidak menjelaskan atau meramalkan jenayah secara sendirian.",u:"Jangan membuat kesimpulan tentang sejarah keluarga atau personaliti tanpa sumber yang kukuh."},
+{n:"Sunk cost fallacy",k:"Bias kognitif penyiasat",d:"Kecenderungan meneruskan teori kerana sudah banyak masa atau usaha dilaburkan walaupun bukti baharu melemahkannya.",e:"Penyiasat terus mengejar suspek awal kerana sudah lama membina kes terhadapnya.",u:"Nilai semula kes berdasarkan bukti semasa, bukan pelaburan masa atau ego."}
+];
+function psiState(){db.chats||={};db.chats.psychology_learned||={};return db.chats.psychology_learned}
+function renderPsychology(){
+ const cats=[...new Set(PSI_TOPICS.map(x=>x.k))],sel=$('psiCategory'),old=sel.value;
+ sel.innerHTML='<option value="">Semua bidang</option>'+cats.map(c=>'<option>'+esc(c)+'</option>').join('');
+ if(cats.includes(old))sel.value=old;
+ const learned=psiState(),count=Object.keys(learned).filter(k=>learned[k]).length;
+ $('psiCount').textContent=count+' / '+PSI_TOPICS.length+' topik dipelajari';
+ $('psiBar').style.width=(count/PSI_TOPICS.length*100)+'%';
+ const q=$('psiSearch').value.toLowerCase(),cat=sel.value;
+ const rows=PSI_TOPICS.map((x,i)=>({...x,i})).filter(x=>(!cat||x.k===cat)&&(!q||(x.n+' '+x.k+' '+x.d).toLowerCase().includes(q)));
+ $('psiList').innerHTML=rows.map(x=>'<button class="psi-card" style="text-align:left;color:var(--txt);cursor:pointer" onclick="openPsi('+x.i+')"><span class="psi-tag">'+esc(x.k)+'</span><div class="between"><b>'+esc(x.n)+'</b><span class="gold">'+(learned[x.n]?'✓':'›')+'</span></div><p class="muted" style="margin-top:7px">'+esc(x.d.slice(0,125))+'…</p></button>').join('')||'<p class="muted">Tiada topik sepadan.</p>';
+}
+function openPsi(i){
+ const x=PSI_TOPICS[i],learned=psiState();
+ $('psiDetail').classList.remove('hidden');
+ $('psiDetail').innerHTML='<span class="psi-tag">'+esc(x.k)+'</span><h2>'+esc(x.n)+'</h2><div class="psi-detail"><b>Konsep</b>\n'+esc(x.d)+'\n\n<b>Contoh dalam konteks penyiasatan</b>\n'+esc(x.e)+'\n\n<b>Kegunaan untuk penyiasat</b>\n'+esc(x.u)+'</div><div class="row" style="margin-top:14px"><button class="primary" id="psiMark">'+(learned[x.n]?'Tandakan belum dipelajari':'Tandakan sudah dipelajari')+'</button><button id="psiClose">Tutup</button></div>';
+ $('psiMark').onclick=()=>{if(learned[x.n])delete learned[x.n];else learned[x.n]=new Date().toISOString();localSave();renderPsychology();openPsi(i);toast('Rekod pembelajaran disimpan.')};
+ $('psiClose').onclick=()=>$('psiDetail').classList.add('hidden');
+ $('psiDetail').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('psiSearch').addEventListener('input',renderPsychology);$('psiCategory').addEventListener('change',renderPsychology);
+\nfunction exportData(){const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='sherlock-sandaran-'+today()+'.json';a.click();URL.revokeObjectURL(a.href)}
 async function importData(file){try{const p=JSON.parse(await file.text());if(!Array.isArray(p.cases))throw Error('Format sandaran tidak sah.');const map=new Map(db.cases.map(c=>[c.id,c]));p.cases.forEach(c=>map.set(c.id||uid(),c));db.cases=[...map.values()];if(p.chats)db.chats=p.chats;db.chats.ai_history||=[];localSave();toast('Sandaran berjaya digabungkan.')}catch(e){toast(e.message)}}
 $('saveConfig').onclick=()=>{config={url:$('sbUrl').value.trim().replace(/\/$/,''),key:$('sbKey').value.trim()};localStorage.setItem('sbUrl',config.url);localStorage.setItem('sbKey',config.key);toast('Tetapan cloud disimpan.')};
 $('openCloud').onclick=()=>cloudAuth('open');$('createCloud').onclick=()=>cloudAuth('create');$('localMode').onclick=()=>{localLoad();localStorage.setItem('sherlockMode','local');mode='local';enterApp()};
