@@ -178,8 +178,8 @@ function addEntry(arr,obj){const c=current();if(!c)return;c[arr]||=[];c[arr].uns
 function renderSubLists(c){const list=(id,arr,fn)=>$(id).innerHTML=(c[arr]||[]).map((x,i)=>`<div class="entry"><small>${esc(x.date||x.when||'')}</small><div>${fn(x)}</div><button class="danger" style="margin-top:7px;padding:5px 9px" onclick="removeEntry('${arr}','${x.id}')">Padam</button></div>`).join('')||'<p class="muted">Belum ada rekod.</p>';
 list('notesList','notes',x=>esc(x.text));list('evidenceList','evidence',x=>esc(x.text));list('suspectList','suspects',x=>'<b>'+esc(x.name)+'</b><br>'+esc(x.info));list('timelineList','timeline',x=>'<b>'+esc(x.when)+'</b><br>'+esc(x.text))}
 function removeEntry(arr,id){const c=current();if(!c)return;c[arr]=(c[arr]||[]).filter(x=>x.id!==id);localSave();renderSubLists(c)}
-function renderAI(){const history=db.chats.ai_history||[];$('chatBox').innerHTML=history.map(m=>`<div class="bubble ${m.role==='user'?'user':'bot'}">${esc(m.text)}</div>`).join('');$('chatBox').scrollTop=$('chatBox').scrollHeight;$('aiCase').innerHTML='<option value="">Tanpa konteks kes</option>'+db.cases.map(c=>`<option value="${c.id}">${esc(c.title||'Kes tanpa tajuk')}</option>`).join('');renderIntelSelector()}
-function contextFor(c){return JSON.stringify({title:c.title,status:c.status,description:c.description,notes:c.notes,evidence:c.evidence,suspects:c.suspects,timeline:c.timeline,conclusion:c.conclusion,psychology_notes:c.psychologyNotes||'',intelligence_analysis:c.intelligenceReport||''},null,2)}
+function renderAI(){const selected=$('aiCase')?.value||'';const history=db.chats.ai_history||[];$('chatBox').innerHTML=history.map(m=>`<div class="bubble ${m.role==='user'?'user':'bot'}">${esc(m.text)}</div>`).join('');$('chatBox').scrollTop=$('chatBox').scrollHeight;$('aiCase').innerHTML='<option value="">Tanpa konteks kes</option>'+db.cases.map(c=>`<option value="${esc(c.id)}">${esc(c.title||'Kes tanpa tajuk')} · ${esc(c.id)}</option>`).join('');if(db.cases.some(c=>c.id===selected))$('aiCase').value=selected;renderIntelSelector()}
+function contextFor(c){return JSON.stringify({case_id:c.id,case_title:c.title,status:c.status,created:c.created,description:c.description,notes:c.notes||[],evidence:c.evidence||[],suspects:c.suspects||[],timeline:c.timeline||[],conclusion:c.conclusion||'',psychology_notes:c.psychologyNotes||'',intelligence_analysis:c.intelligenceReport||''},null,2)}
 function isLongReportRequest(message){return /(?:laporan|analisis\s+(?:jenayah\s+)?(?:profesional|lengkap|penuh|menyeluruh)|bina\s+analisis|hasilkan\s+laporan|report\s+(?:lengkap|penuh))/i.test(message)}
 function looksIncomplete(text){
  const s=String(text||'').trim();
@@ -196,31 +196,16 @@ function cleanReportPart(text,heading){
 }
 async function requestAI(message,ctx){const guard="\n\nARAHAN ANALISIS PSIKOLOGI SHERLOCK: Jika relevan dengan soalan, gunakan konsep Psychology Lab secara berhati-hati. Bezakan fakta, pemerhatian, inferens dan hipotesis. Jangan diagnosis individu sebenar, jangan simpulkan seseorang psikopat/ASPD atau penipu daripada satu ciri, dan jangan anggap bahasa badan sebagai pengesan bohong. Sertakan penjelasan alternatif, had maklumat dan sumber jika tersedia. Bagi karakter fiksyen, nyatakan bahawa analisis berdasarkan gambaran dalam karya.";const r=await api('analyze',{message:message+guard,case_context:ctx});return String(r.reply||'').trim()}
 async function generateStructuredReport(original,ctx){
- const parts=[
-  ['1/5 · Skop dan fakta','Nyatakan skop. Senaraikan fakta yang hanya disebut dalam konteks. Labelkan semuanya sebagai “maklumat dalam konteks”, bukan fakta mahkamah yang disahkan secara bebas. Nyatakan apa yang belum disokong dokumen.'],
-  ['2/5 · Kronologi','Susun tarikh dan peristiwa yang disebut sahaja. Bezakan tarikh tepat dengan anggaran tempoh. Jangan simpulkan urutan yang tidak diketahui.'],
-  ['3/5 · Bukti dan nilai pembuktian','Senaraikan bukti yang dinyatakan secara eksplisit sahaja. Jika konteks tidak menyebut bukti perbicaraan, nyatakan tiada butiran bukti mahkamah dibekalkan. Jangan reka DNA, saksi, pengakuan atau dapatan.'],
-  ['4/5 · Dakwaan, inferens dan jurang','Asingkan dakwaan konteks daripada inferens. Jangan sebut sesuatu percanggahan kecuali ada dua butiran yang bercanggah. Senaraikan jurang dan soalan susulan.'],
-  ['5/5 · Penilaian dan rumusan','Beri penilaian terhad kepada konteks, tahap keyakinan dan batasan. Jangan anggap cerita inspirasi Hannibal Lecter sebagai bukti kes pembunuhan. Jangan dakwa sumber luar telah disemak jika tiada.']
- ];
- const output=[];
- for(let i=0;i<parts.length;i++){
-  const heading=parts[i][0],task=parts[i][1];
-  $('aiStatus').textContent='Sherlock sedang menyiapkan bahagian '+(i+1)+' daripada '+parts.length+'…';
-  const prompt='HASILKAN SATU BAHAGIAN SAHAJA: '+heading+'.\nPermintaan asal: '+original+'\nTugas: '+task+'\nGaya Sherlock Intelligence Engine: analitikal, objektif, tepat dan profesional. Bahasa Melayu; terjemahkan istilah teknikal dan sertakan istilah asal dalam kurungan apabila berguna. Hadkan kepada 90–120 patah perkataan. Jangan ulang tajuk bahagian. Tamatkan dengan ayat lengkap dan tanda noktah. Jika maklumat tiada, nyatakan “Tidak dinyatakan dalam konteks yang diberikan”. Bezakan maklumat konteks daripada fakta yang disahkan secara bebas. Jangan cipta fakta, bukti, sumber atau keputusan mahkamah.';
-  try{
-   let answer=cleanReportPart(await requestAI(prompt,ctx),heading);
-   for(let attempt=0;attempt<2&&looksIncomplete(answer);attempt++){
-    $('aiStatus').textContent='Menyambung bahagian '+(i+1)+' · cubaan '+(attempt+1)+'…';
-    const continuation='Teks bahagian berikut terhenti di tengah ayat atau tidak lengkap. Sambung tepat dari hujungnya, jangan ulang isi atau tajuk, dan lengkapkan bahagian ini dalam maksimum 70 patah perkataan. Akhiri dengan ayat lengkap dan noktah. Kekalkan semua batasan fakta.\nTEKS TERAKHIR:\n'+answer.slice(-2200);
-    const extra=await requestAI(continuation,ctx);
-    if(extra)answer=(answer+'\n'+extra).trim();
-   }
-   if(looksIncomplete(answer))answer+='\n\n[Amaran: sambungan automatik belum berjaya melengkapkan bahagian akhir. Jangan anggap ayat terakhir sebagai rumusan muktamad.]';
-   output.push('### '+heading+'\n'+(answer||'Bahagian ini tidak menghasilkan jawapan.'));
-  }catch(error){output.push('### '+heading+'\nBahagian ini gagal dijana: '+error.message);}
+ $('aiStatus').textContent='Sherlock sedang menganalisis keseluruhan fail kes dalam satu sesi…';
+ const prompt='HASILKAN LAPORAN ANALISIS SHERLOCK INTELLIGENCE ENGINE YANG LENGKAP DALAM SATU JAWAPAN. Gunakan konteks kes yang dilampirkan sahaja sebagai rekod kes aktif. PENTING: case_id dan case_title dalam konteks menentukan identiti kes; jangan mengambil ID, fakta atau butiran daripada sejarah perbualan lama. Jika ID atau tajuk konteks tidak sepadan dengan arahan pengguna, nyatakan percanggahan itu dan jangan campurkan kes.\n\nPermintaan pengguna: '+original+'\n\nStruktur wajib: 1/5 Skop dan fakta; 2/5 Kronologi; 3/5 Bukti dan nilai pembuktian; 4/5 Dakwaan, inferens, percanggahan dan jurang; 5/5 Penilaian, hipotesis alternatif, semakan psikologi forensik, kelemahan analisis sendiri dan cadangan penyiasatan.\n\nArahan: Analisis semua nota, bukti, individu, garis masa, kesimpulan, laporan Intelligence dan nota Psychology Lab yang benar-benar terdapat dalam konteks. Bezakan fakta disahkan, maklumat daripada sumber media, dakwaan, inferens dan perkara belum diketahui. Bina sekurang-kurangnya dua hipotesis dan nyatakan bukti menyokong serta menentang. Jangan mereka-reka dokumen, saksi, motif, tarikh, bukti atau sumber. Jangan anggap rekod sabitan sebagai pengganti penilaian bukti asal. Jangan buat diagnosis psikologi. Nyatakan tahap keyakinan dan sebabnya. Jika data tidak mencukupi, terangkan secara khusus apa yang tiada. Sasarkan 600–850 patah perkataan, padat dan tanpa pengulangan. Pastikan semua lima bahagian lengkap dalam jawapan yang sama.';
+ let answer=await requestAI(prompt,ctx);
+ if(!answer)throw Error('AI tidak memulangkan laporan.');
+ if(looksIncomplete(answer)){
+  $('aiStatus').textContent='Melengkapkan penghujung laporan…';
+  const extra=await requestAI('Sambung laporan berikut tepat dari hujungnya. Jangan ulang kandungan. Lengkapkan bahagian yang belum selesai dan berikan rumusan akhir serta langkah pengesahan.\n\n'+answer.slice(-5000),ctx);
+  if(extra)answer=(answer+'\n'+extra).trim();
  }
- return 'LAPORAN ANALISIS SHERLOCK INTELLIGENCE ENGINE\n\n'+output.join('\n\n')+'\n\n---\nNota: Laporan ini terhad kepada konteks yang dibekalkan. “Maklumat dalam konteks” tidak semestinya fakta mahkamah yang disahkan secara bebas.';
+ return 'LAPORAN ANALISIS SHERLOCK INTELLIGENCE ENGINE\n\n'+answer+'\n\n---\nNota: Laporan terhad kepada konteks kes yang dipilih. Maklumat konteks tidak semestinya fakta mahkamah yang disahkan secara bebas.';
 }
 let aiBusy=false;
 async function sendAI(){
