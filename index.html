@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c111b"><meta name="description" content="Sherlock Investigation — ruang penyiasatan peribadi">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Sherlock Investigation 3.3</title>
+<title>Sherlock Investigation 3.4</title>
 <style>
 :root{color-scheme:dark;--bg:#0a0f18;--panel:#111a28;--panel2:#172235;--line:#29374d;--muted:#9aabc2;--txt:#edf3fb;--gold:#d9b56d;--blue:#84b7ff;--red:#ff8585;--green:#8ed6ad}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#17243a 0,#0a0f18 55%);color:var(--txt);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
@@ -20,7 +20,7 @@ h1{font-size:clamp(25px,5vw,36px);line-height:1.15;margin:8px 0}h2{font-size:20p
 @media(max-width:650px){.split{grid-template-columns:1fr}header{padding-top:env(safe-area-inset-top)}main{padding-top:12px}.card{padding:14px}}
 
 /* Psychology Lab */
-.psi-hero{background:linear-gradient(130deg,#251b24,#111a28);border:1px solid #5a3946;border-radius:18px;padding:17px;margin:12px 0}
+.intel-hud{background:linear-gradient(125deg,#14283a,#171b2b 58%,#2b2117);border:1px solid #3b536b;border-radius:20px;padding:18px;margin:14px 0;box-shadow:0 16px 40px #0003}.intel-hud-top{display:flex;align-items:center;justify-content:space-between;gap:16px}.intel-orb{width:68px;height:68px;flex:none;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#d9b56d,#72532b 55%,#172235 72%);box-shadow:0 0 28px #d9b56d44;font-weight:900;color:#111}.intel-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}.intel-stats>div{background:#0b1421aa;border:1px solid #34465c;border-radius:12px;padding:10px}.intel-stats small{display:block;color:var(--muted);font-size:10px;letter-spacing:.12em}.intel-stats b{font-size:13px}.intel-report{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.65 system-ui;color:var(--txt);margin:12px 0 0}.intel-hud+.card{border-color:#52647a}@media(max-width:560px){.intel-stats{grid-template-columns:1fr 1fr}.intel-hud-top{align-items:flex-start}}\n.psi-hero{background:linear-gradient(130deg,#251b24,#111a28);border:1px solid #5a3946;border-radius:18px;padding:17px;margin:12px 0}
 .psi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px}
 .psi-card{background:#101a29;border:1px solid var(--line);border-radius:14px;padding:14px}
 .psi-card h3{margin:5px 0 8px;color:var(--gold);font-size:16px;text-transform:none;letter-spacing:0}
@@ -32,7 +32,7 @@ h1{font-size:clamp(25px,5vw,36px);line-height:1.15;margin:8px 0}h2{font-size:20p
 </style></head>
 <body>
 <div id="gate" class="card">
-  <div class="brand gold">SHERLOCK <span style="color:var(--txt)">INVESTIGATION</span><small>RUANG PENYIASATAN PERIBADI · V3.2</small></div>
+  <div class="brand gold">SHERLOCK <span style="color:var(--txt)">INVESTIGATION</span><small>RUANG PENYIASATAN PERIBADI · V3.4</small></div>
   <h1 style="margin-top:24px">Selamat kembali, detektif.</h1>
   <p class="muted">Gunakan kod akses peribadi untuk membuka ruang cloud. Kod ini perlu disimpan sendiri — tiada fungsi pemulihan automatik.</p>
   <label>Kod akses peribadi (minimum 10 aksara)</label><input id="accessCode" type="password" autocomplete="current-password" placeholder="Masukkan kod akses">
@@ -49,7 +49,7 @@ h1{font-size:clamp(25px,5vw,36px);line-height:1.15;margin:8px 0}h2{font-size:20p
   <p class="muted" id="gateMsg"></p>
 </div>
 <div id="app" class="hidden">
-<header><div class="brand">SHERLOCK <span class="gold">INVESTIGATION</span><small>PRIVATE CASEWORKSPACE · 3.3</small></div><div class="row"><span class="pill" id="modeTag">LOKAL</span><button id="lockBtn">Kunci</button></div></header>
+<header><div class="brand">SHERLOCK <span class="gold">INVESTIGATION</span><small>PRIVATE CASEWORKSPACE · 3.4</small></div><div class="row"><span class="pill" id="modeTag">LOKAL</span><button id="lockBtn">Kunci</button></div></header>
 <main>
 <nav><button class="active" data-tab="home">Utama</button><button data-tab="cases">Fail Kes</button><button data-tab="ai">AI Chissyy</button><button data-tab="psychology">Psychology Lab</button><button data-tab="intelligence">Intelligence Division</button><button data-tab="settings">Tetapan</button></nav>
 <section id="home" class="section active">
@@ -107,20 +107,32 @@ h1{font-size:clamp(25px,5vw,36px);line-height:1.15;margin:8px 0}h2{font-size:20p
   </div>
 </section>
 <section id="intelligence" class="section">
-<p class="gold" style="font-size:11px;letter-spacing:.15em">INTELLIGENCE INVESTIGATION DIVISION</p><h1>Makmal Analisis Risikan</h1>
-<p class="muted">Bina hipotesis yang boleh diuji, susun bukti dan semak penjelasan alternatif. Alat ini membantu analisis; ia tidak menentukan kesalahan seseorang.</p>
+<p class="gold" style="font-size:11px;letter-spacing:.15em">AUTONOMOUS INTELLIGENCE DIVISION</p>
+<h1>Intelligence Command</h1>
+<p class="muted">Pilih fail kes dan jalankan analisis. Sherlock akan membaca maklumat kes, menyusun fakta, membina kronologi, menguji hipotesis, mengesan jurang dan menghasilkan laporan perisikan secara automatik.</p>
+<div class="intel-hud">
+ <div class="intel-hud-top"><div><span class="pill">SHERLOCK CORE · 3.4</span><h2 style="margin:10px 0 4px">Autonomous Case Intelligence</h2><p class="muted" style="margin:0">Manual hypothesis entry tidak diperlukan.</p></div><div class="intel-orb"><span>AI</span></div></div>
+ <div class="intel-stats"><div><small>ENGINE</small><b>AI analysis</b></div><div><small>INPUT</small><b>Case file</b></div><div><small>OUTPUT</small><b>Intel report</b></div></div>
+</div>
+<div class="card">
+ <div class="between"><div><span class="gold">01 · SELECT DOSSIER</span><h2 style="margin:5px 0">Pilih fail kes</h2></div><span class="pill">AUTO CONTEXT</span></div>
+ <select id="intelCaseSelect"><option value="">Pilih kes untuk dianalisis</option></select>
+ <label>Catatan psikologi kes (pilihan)</label>
+ <textarea id="intelPsychNotes" placeholder="Catatan khusus jika ada. Tidak perlu diisi untuk menjalankan analisis automatik."></textarea>
+ <div class="row" style="margin-top:12px"><button class="primary" id="intelRun">▶ Jalankan Intelligence Analysis</button><button id="intelSend" disabled>Hantar laporan ke AI Chissyy</button></div>
+ <p id="intelStatus" class="muted" style="margin:10px 0 0">Menunggu fail kes dipilih.</p>
+</div>
 <div class="grid">
-<div class="card"><div class="gold">01 · EVIDENCE RELATIONSHIP</div><h2>Pemetaan bukti</h2><p class="muted">Asingkan fakta, dakwaan, sumber dan jurang maklumat.</p></div>
-<div class="card"><div class="gold">02 · TIMELINE RECONSTRUCTION</div><h2>Rekonstruksi kronologi</h2><p class="muted">Susun peristiwa mengikut masa dan tandakan perkara belum disahkan.</p></div>
-<div class="card"><div class="gold">03 · HYPOTHESIS TESTING</div><h2>Uji hipotesis</h2><p class="muted">Cari bukti yang menyokong dan yang boleh menyangkal teori awal.</p></div></div>
-<div class="card"><h2>Hypothesis Testing & Self-Criticism</h2>
-<label>Fakta yang disahkan</label><textarea id="intelFacts" placeholder="Fakta bersumber, tarikh dan rujukan…"></textarea>
-<label>Dakwaan / kenyataan belum disahkan</label><textarea id="intelClaims" placeholder="Siapa menyatakan apa? Status pengesahan?"></textarea>
-<label>Hipotesis yang mahu diuji</label><textarea id="intelHyp" placeholder="Kemungkinan penjelasan — bukan kesimpulan…"></textarea>
-<label>Bukti bercanggah / penjelasan alternatif</label><textarea id="intelContra" placeholder="Apa yang boleh melemahkan hipotesis ini?"></textarea>
-<div class="row"><button class="primary" id="intelBuild">Bina rangka analisis</button><button id="intelSend">Hantar rangka kepada Chissyy</button></div>
-<pre id="intelOutput" class="card hidden" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></div>
-<div class="card"><h2>Semakan kendiri Intelligence Core</h2><ul class="muted"><li>Setiap fakta mempunyai sumber dan tarikh?</li><li>Dakwaan tidak disampaikan sebagai fakta?</li><li>Bukti bercanggah turut dinilai?</li><li>Hipotesis alternatif dipertimbangkan?</li><li>Tahap keyakinan sepadan dengan kekuatan bukti?</li></ul></div>
+ <div class="card"><div class="gold">02 · FACT INTELLIGENCE</div><h2>Fakta & dakwaan</h2><p class="muted">Asingkan maklumat disahkan, dakwaan, sumber dan perkara belum diketahui.</p></div>
+ <div class="card"><div class="gold">03 · EVIDENCE MAPPING</div><h2>Pemetaan bukti</h2><p class="muted">Nilai hubungan bukti, percanggahan dan kekuatan sokongan.</p></div>
+ <div class="card"><div class="gold">04 · HYPOTHESIS ENGINE</div><h2>Ujian hipotesis</h2><p class="muted">Bina penjelasan alternatif dan cari bukti yang boleh menyangkalnya.</p></div>
+ <div class="card"><div class="gold">05 · PSYCHOLOGY REVIEW</div><h2>Semakan psikologi</h2><p class="muted">Gunakan prinsip Psychology Lab tanpa diagnosis atau kesimpulan berdasarkan stereotaip.</p></div>
+ <div class="card"><div class="gold">06 · INTELLIGENCE GAPS</div><h2>Jurang maklumat</h2><p class="muted">Kenal pasti dokumen, saksi dan pengesahan yang masih diperlukan.</p></div>
+ <div class="card"><div class="gold">07 · NEXT ACTIONS</div><h2>Arah penyiasatan</h2><p class="muted">Cadangkan langkah susulan mengikut nilai maklumat dan keutamaan.</p></div>
+</div>
+<div class="card"><div class="between"><div><span class="gold">INTELLIGENCE OUTPUT</span><h2 style="margin:5px 0">Laporan perisikan</h2></div><span id="intelReportBadge" class="pill">BELUM DIJANA</span></div>
+ <pre id="intelOutput" class="intel-report">Pilih fail kes, kemudian tekan “Jalankan Intelligence Analysis”.</pre>
+</div>
 </section><section id="settings" class="section">
   <p class="gold" style="font-size:11px;letter-spacing:.15em">KONFIGURASI</p><h1>Tetapan</h1>
   <div class="card"><h2>Sandaran data</h2><p class="muted">Eksport fail kes dan sejarah AI ke JSON. Import akan menggabungkan kes berdasarkan ID.</p><div class="row"><button id="exportBtn">Eksport sandaran</button><button id="importBtn">Import sandaran</button><input id="importFile" type="file" accept="application/json" class="hidden"></div></div>
@@ -128,7 +140,7 @@ h1{font-size:clamp(25px,5vw,36px);line-height:1.15;margin:8px 0}h2{font-size:20p
   <div class="card"><h2>Status penyimpanan</h2><p id="syncStatus" class="muted">Belum disegerakkan.</p><button id="switchLocal">Tukar ke mod lokal</button></div>
   <div class="card"><h2>Privasi</h2><p class="muted">Kod akses tidak disimpan dalam aplikasi. Sesi cloud disimpan pada peranti sehingga tamat tempoh atau anda kunci ruang. Simpan kod akses di tempat selamat.</p></div>
 </section>
-<div class="foot">SHERLOCK INVESTIGATION 3.3 · Intelligence & Psychology. Simpan fakta. Uji teori. Cari kebenaran.</div>
+<div class="foot">SHERLOCK INVESTIGATION 3.4 · Autonomous Intelligence & Psychology. Simpan fakta. Uji teori. Cari kebenaran.</div>
 </main></div><div class="toast" id="toast"></div>
 <script>
 const $=id=>document.getElementById(id), KEY='sherlock_inv_30', SESSION='sherlockSession';
@@ -149,6 +161,9 @@ let saveTimer=null,saveInFlight=false,saveAgain=false;
 function cloudSave(){clearTimeout(saveTimer);$('syncStatus').textContent='Menyimpan ke cloud…';saveTimer=setTimeout(flushCloudSave,650)}
 async function flushCloudSave(){if(saveInFlight){saveAgain=true;return}saveInFlight=true;const snapshot=JSON.stringify({cases:db.cases,chats:db.chats});try{await api('save',{payload:JSON.parse(snapshot)});$('syncStatus').textContent='Semua perubahan disimpan ke cloud.'}catch(e){$('syncStatus').textContent='Gagal sync: '+e.message;toast('Data lokal masih disimpan. Sync cloud akan dicuba semula selepas perubahan seterusnya.')}finally{saveInFlight=false;if(saveAgain||snapshot!==JSON.stringify({cases:db.cases,chats:db.chats})){saveAgain=false;cloudSave()}}}
 function renderAll(){renderPsychology();const cases=db.cases;$('statCases').textContent=cases.length;$('statActive').textContent=cases.filter(c=>c.status==='Aktif').length;$('statNotes').textContent=cases.reduce((n,c)=>n+(c.notes||[]).length+(c.evidence||[]).length,0);const sorted=[...cases].sort((a,b)=>(b.updated||b.created||'').localeCompare(a.updated||a.created||''));$('recentCases').innerHTML=sorted.slice(0,4).map(caseCard).join('')||'<p class="muted">Belum ada fail kes. Mulakan dengan mencipta kes pertama.</p>';renderCaseList();renderAI()}
+function renderIntelSelector(){const el=$('intelCaseSelect');if(!el)return;const old=el.value;el.innerHTML='<option value="">Pilih kes untuk dianalisis</option>'+db.cases.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.title||'Kes tanpa tajuk')+'</option>').join('');if(db.cases.some(c=>c.id===old))el.value=old;else if(currentId&&db.cases.some(c=>c.id===currentId))el.value=currentId;showIntelReport()}
+function showIntelReport(){const el=$('intelCaseSelect');if(!el)return;const c=currentById(el.value);$('intelPsychNotes').value=c?.psychologyNotes||'';$('intelOutput').textContent=c?.intelligenceReport||'Pilih fail kes, kemudian tekan “Jalankan Intelligence Analysis”.';$('intelReportBadge').textContent=c?.intelligenceReport?'ANALISIS TERSEDIA':'BELUM DIJANA';$('intelSend').disabled=!c?.intelligenceReport}
+async function runIntelligenceAnalysis(){const c=currentById($('intelCaseSelect').value);if(!c){toast('Pilih fail kes dahulu.');return}if(mode!=='cloud'){toast('Sambungkan ruang cloud untuk menjalankan AI Intelligence.');return}if(aiBusy)return;aiBusy=true;$('intelRun').disabled=true;$('intelSend').disabled=true;$('intelStatus').textContent='Sherlock sedang membaca fail dan menjalankan analisis autonomi…';$('intelOutput').textContent='Menganalisis fakta, bukti, kronologi, hipotesis dan jurang maklumat…';try{c.psychologyNotes=$('intelPsychNotes').value.trim();const ctx=contextFor(c);const prompt='JALANKAN AUTONOMOUS INTELLIGENCE ANALYSIS untuk fail kes ini. Jangan minta pengguna mengisi hipotesis atau mengelaskan maklumat secara manual. Baca keseluruhan konteks dan hasilkan laporan dalam Bahasa Melayu dengan bahagian: (1) skop dan pengelasan fakta disahkan/dakwaan/inferens, (2) kronologi berdasarkan tarikh yang benar-benar tersedia, (3) pemetaan bukti dan nilai pembuktian, (4) percanggahan dan penjelasan alternatif, (5) sekurang-kurangnya dua hipotesis yang boleh diuji serta bukti menyokong/menentang, (6) semakan psikologi forensik menggunakan prinsip Psychology Lab hanya jika data menyokong, tanpa diagnosis, (7) bias dan kelemahan analisis sendiri, (8) jurang maklumat mengikut keutamaan, (9) langkah pengesahan dan tindakan penyiasatan seterusnya. Bezakan fakta rekod kes daripada maklumat media dan dakwaan. Jangan reka sumber, tarikh, bukti atau fakta. Jika bukti tidak tersedia, nyatakan dengan jelas. Nyatakan tahap keyakinan dan sebabnya. Jangan membuat keputusan bersalah atau tidak bersalah.';const answer=await requestAI(prompt,ctx);if(!answer)throw Error('AI tidak memulangkan laporan.');c.intelligenceReport=answer;c.intelligenceUpdated=new Date().toISOString();localSave();$('intelOutput').textContent=answer;$('intelReportBadge').textContent='ANALISIS DIJANA';$('intelStatus').textContent='Analisis selesai dan disimpan bersama fail kes.';$('intelSend').disabled=false;toast('Laporan Intelligence disimpan dalam fail kes.')}catch(e){$('intelStatus').textContent='Analisis gagal: '+e.message;$('intelOutput').textContent='Ralat semasa analisis: '+e.message;toast('Intelligence Analysis gagal.')}finally{aiBusy=false;$('intelRun').disabled=false}}
 function caseCard(c){return `<div class="caseitem"><div class="between"><span class="pill">${esc(c.status||'Aktif')}</span><small class="muted">${esc(c.created||'')}</small></div><h3>${esc(c.title||'Kes tanpa tajuk')}</h3><p class="muted">${esc((c.description||'Tiada ringkasan').slice(0,130))}</p><button data-open-case="${esc(c.id)}">Buka fail →</button></div>`}
 function renderCaseList(){const q=$('caseSearch').value?.toLowerCase()||'';$('caseList').innerHTML=db.cases.filter(c=>(c.title+' '+c.description).toLowerCase().includes(q)).map(caseCard).join('')||'<p class="muted">Tiada kes ditemui.</p>'}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -163,8 +178,8 @@ function addEntry(arr,obj){const c=current();if(!c)return;c[arr]||=[];c[arr].uns
 function renderSubLists(c){const list=(id,arr,fn)=>$(id).innerHTML=(c[arr]||[]).map((x,i)=>`<div class="entry"><small>${esc(x.date||x.when||'')}</small><div>${fn(x)}</div><button class="danger" style="margin-top:7px;padding:5px 9px" onclick="removeEntry('${arr}','${x.id}')">Padam</button></div>`).join('')||'<p class="muted">Belum ada rekod.</p>';
 list('notesList','notes',x=>esc(x.text));list('evidenceList','evidence',x=>esc(x.text));list('suspectList','suspects',x=>'<b>'+esc(x.name)+'</b><br>'+esc(x.info));list('timelineList','timeline',x=>'<b>'+esc(x.when)+'</b><br>'+esc(x.text))}
 function removeEntry(arr,id){const c=current();if(!c)return;c[arr]=(c[arr]||[]).filter(x=>x.id!==id);localSave();renderSubLists(c)}
-function renderAI(){const history=db.chats.ai_history||[];$('chatBox').innerHTML=history.map(m=>`<div class="bubble ${m.role==='user'?'user':'bot'}">${esc(m.text)}</div>`).join('');$('chatBox').scrollTop=$('chatBox').scrollHeight;$('aiCase').innerHTML='<option value="">Tanpa konteks kes</option>'+db.cases.map(c=>`<option value="${c.id}">${esc(c.title||'Kes tanpa tajuk')}</option>`).join('')}
-function contextFor(c){return JSON.stringify({title:c.title,status:c.status,description:c.description,notes:c.notes,evidence:c.evidence,suspects:c.suspects,timeline:c.timeline,conclusion:c.conclusion},null,2)}
+function renderAI(){const history=db.chats.ai_history||[];$('chatBox').innerHTML=history.map(m=>`<div class="bubble ${m.role==='user'?'user':'bot'}">${esc(m.text)}</div>`).join('');$('chatBox').scrollTop=$('chatBox').scrollHeight;$('aiCase').innerHTML='<option value="">Tanpa konteks kes</option>'+db.cases.map(c=>`<option value="${c.id}">${esc(c.title||'Kes tanpa tajuk')}</option>`).join('');renderIntelSelector()}
+function contextFor(c){return JSON.stringify({title:c.title,status:c.status,description:c.description,notes:c.notes,evidence:c.evidence,suspects:c.suspects,timeline:c.timeline,conclusion:c.conclusion,psychology_notes:c.psychologyNotes||'',intelligence_analysis:c.intelligenceReport||''},null,2)}
 function isLongReportRequest(message){return /(?:laporan|analisis\s+(?:jenayah\s+)?(?:profesional|lengkap|penuh|menyeluruh)|bina\s+analisis|hasilkan\s+laporan|report\s+(?:lengkap|penuh))/i.test(message)}
 function looksIncomplete(text){
  const s=String(text||'').trim();
@@ -393,9 +408,9 @@ $('addTimeline').onclick=()=>{const v=$('timelineInfo').value.trim(),d=$('timeli
 $('saveConclusion').onclick=()=>{const c=current();if(c){c.conclusion=$('caseConclusion').value;c.updated=new Date().toISOString();localSave();toast('Kesimpulan disimpan.')}};
 $('sendAI').onclick=sendAI;$('aiInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendAI()});$('caseSearch').oninput=renderCaseList;
 $('exportBtn').onclick=exportData;$('importBtn').onclick=()=>$('importFile').click();$('importFile').onchange=e=>e.target.files[0]&&importData(e.target.files[0]);
-function intelBuildText(){const v=id=>$(id).value.trim()||'(Belum diisi)';return 'RANGKA ANALISIS INTELLIGENCE\\n\\nFAKTA DISAHKAN:\\n'+v('intelFacts')+'\\n\\nDAKWAAN / BELUM DISAHKAN:\\n'+v('intelClaims')+'\\n\\nHIPOTESIS UNTUK DIUJI:\\n'+v('intelHyp')+'\\n\\nBUKTI BERCANGGAH / PENJELASAN ALTERNATIF:\\n'+v('intelContra')+'\\n\\nARAHAN: Bezakan fakta, dakwaan, pemerhatian dan inferens. Nilai bukti menyokong serta menentang, nyatakan jurang maklumat dan tahap keyakinan. Jangan membuat keputusan bersalah atau diagnosis psikologi.'}
-$('intelBuild').onclick=()=>{$('intelOutput').textContent=intelBuildText();$('intelOutput').classList.remove('hidden')};
-$('intelSend').onclick=()=>{$('aiInput').value=intelBuildText()+'\\n\\nChissyy, analisis rangka ini secara kritikal dan cadangkan langkah pengesahan.';tab('ai');toast('Rangka dipindahkan ke AI Chissyy. Tekan Hantar untuk analisis.')};
+$('intelCaseSelect').addEventListener('change',showIntelReport);
+$('intelRun').onclick=runIntelligenceAnalysis;
+$('intelSend').onclick=()=>{const c=currentById($('intelCaseSelect').value);if(!c?.intelligenceReport){toast('Jalankan Intelligence Analysis dahulu.');return}$('aiCase').value=c.id;$('includeContext').checked=true;$('aiInput').value='Chissyy, hasilkan laporan akhir dengan menggabungkan fail kes, laporan Intelligence Division dan Psychology Lab. Semak semula bukti, hipotesis, percanggahan dan batasan. Jangan ulang laporan perisikan secara verbatim; hasilkan sintesis kritikal dan cadangan akhir.';tab('ai');toast('Laporan Intelligence dan konteks kes disambungkan ke AI Chissyy.')};
 function tab(name){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));$(name).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));if(name==='cases')renderCaseList()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 config.url&&( $('sbUrl').value=config.url);$('sbKey').value=config.key;$('settingsUrl').value=config.url;$('settingsKey').value=config.key;
