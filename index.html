@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c111b"><meta name="description" content="Sherlock Investigation — ruang penyiasatan peribadi">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Sherlock Investigation 3.4</title>
+<title>Sherlock Investigation 4.1 — Command Center</title>
 <style>
 :root{color-scheme:dark;--bg:#0a0f18;--panel:#111a28;--panel2:#172235;--line:#29374d;--muted:#9aabc2;--txt:#edf3fb;--gold:#d9b56d;--blue:#84b7ff;--red:#ff8585;--green:#8ed6ad}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#17243a 0,#0a0f18 55%);color:var(--txt);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
@@ -29,10 +29,59 @@ h1{font-size:clamp(25px,5vw,36px);line-height:1.15;margin:8px 0}h2{font-size:20p
 .psi-toolbar{display:grid;grid-template-columns:1fr 180px;gap:8px}
 .psi-progress{height:7px;background:#273448;border-radius:10px;overflow:hidden}.psi-progress i{display:block;height:100%;background:var(--gold)}
 @media(max-width:560px){.psi-toolbar{grid-template-columns:1fr}}
+
+/* SHERLOCK 4.1 — Intelligence Command Center HUD */
+:root{color-scheme:dark;--bg:#080d16;--panel:#101a29;--panel2:#152337;--line:#263a52;--muted:#91a4bc;--txt:#eaf2fc;--gold:#c7a66a;--blue:#72b8e8;--red:#e98787;--green:#78c9a0}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(ellipse at 72% -15%,#1b3854 0,transparent 42%),linear-gradient(145deg,#080d16,#0b1421 55%,#0a101b);letter-spacing:.005em}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.16;background-image:linear-gradient(#8fb5d008 1px,transparent 1px),linear-gradient(90deg,#8fb5d008 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(to bottom,black,transparent 85%);z-index:-1}
+header{height:76px;position:sticky;top:0;padding:10px 28px;background:#080e18ed;border-bottom:1px solid #26394e;box-shadow:0 8px 30px #0003}
+.brand{font-size:14px;letter-spacing:.13em}.brand small{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#8ea5bd}
+main{max-width:none;margin:0;padding:28px 34px 90px 292px}
+nav{position:fixed;z-index:6;left:0;top:76px;bottom:0;width:258px;display:flex;flex-direction:column;align-items:stretch;gap:6px;overflow-y:auto;overflow-x:hidden;padding:24px 15px 30px;background:linear-gradient(180deg,#0c1625f7,#0a111df7);border-right:1px solid #26394e}
+nav:before{content:"WORKSPACE NAVIGATION";display:block;color:#7189a4;font-size:9px;font-weight:800;letter-spacing:.2em;padding:4px 12px 13px}
+nav button{width:100%;text-align:left;white-space:normal;border:1px solid transparent;background:transparent;color:#9aacc1;border-radius:10px;padding:12px 13px;font-size:13px;display:flex;align-items:center;gap:11px;transition:.18s}
+nav button:before{content:"";width:7px;height:7px;border:1px solid #6d829a;border-radius:2px;display:inline-block;flex:none;transform:rotate(45deg)}
+nav button:hover{background:#15263a;color:#e9f3ff;border-color:#263d56}
+nav button.active{background:linear-gradient(90deg,#1c3852,#14253a);border-color:#355574;color:#d9ecff;box-shadow:inset 3px 0 #76b9e5}
+nav button.active:before{background:#83c7ef;border-color:#83c7ef;box-shadow:0 0 12px #83c7ef88}
+.section>p:first-child{margin-top:4px}
+h1{font-size:clamp(27px,3vw,38px);letter-spacing:-.035em;font-weight:760}
+h2{font-size:17px;letter-spacing:-.015em}
+.card{background:linear-gradient(145deg,#121f30f2,#0e1928f5);border:1px solid #263b52;border-radius:15px;box-shadow:0 14px 34px #0002;padding:19px}
+.grid{gap:14px}
+.stat{font-size:34px;letter-spacing:-.04em;color:#e6f3ff}
+.caseitem{background:#101d2d;border-color:#2b4058;border-radius:12px;transition:border-color .2s,transform .2s}
+.caseitem:hover{border-color:#6b9bc2;transform:translateY(-1px)}
+button{border-radius:10px;transition:background .18s,border-color .18s}
+button.primary{background:linear-gradient(135deg,#d4b77e,#b89456);color:#15120b;box-shadow:0 5px 18px #c7a66a24}
+input,textarea,select{background:#0a1422;border-color:#2a4059;border-radius:10px}
+input:focus,textarea:focus,select:focus{border-color:#6ca9d4;box-shadow:0 0 0 3px #6ca9d422}
+.pill{color:#d8bd88;border-color:#6e5c3d;background:#c7a66a12;letter-spacing:.07em}
+.intel-hud{background:radial-gradient(circle at 90% 5%,#25486588,transparent 35%),linear-gradient(120deg,#13283b,#101a2b 70%,#1b202b);border:1px solid #3b5d79;border-radius:16px}
+.intel-orb{background:radial-gradient(circle at 35% 30%,#d7ecfa,#70a8cf 35%,#24415e 72%);color:#07121d;box-shadow:0 0 35px #6daed655}
+.psi-hero{background:linear-gradient(120deg,#1c2435,#171b2b);border-color:#394b63}
+.psi-card{background:linear-gradient(145deg,#132033,#0f1927);border-color:#2b4058}
+.foot{border-top:1px solid #22364c;margin-top:34px;letter-spacing:.08em}
+#gate{max-width:540px;margin:7vh auto;background:linear-gradient(145deg,#132238,#0d1726);border-color:#30465e}
+#gate .brand{font-size:15px}
+.toast{background:#172a40;border-color:#42617d;box-shadow:0 12px 35px #0008}
+@media(max-width:760px){
+ header{height:68px;padding:9px 14px}
+ header .brand{font-size:12px}
+ main{padding:18px 14px 80px;margin:0}
+ nav{position:sticky;top:68px;bottom:auto;width:auto;flex-direction:row;align-items:center;gap:7px;padding:10px 0 13px;margin:0 -2px 18px;background:#0b1423ed;border:0;border-bottom:1px solid #26394e;backdrop-filter:blur(14px)}
+ nav:before{display:none}
+ nav button{width:auto;flex:none;white-space:nowrap;padding:10px 12px;font-size:12px}
+ nav button:before{width:6px;height:6px}
+ .card{padding:15px}
+}
+@media(min-width:761px) and (max-width:980px){main{padding-left:258px;padding-right:20px}nav{width:230px}}
+
 </style></head>
 <body>
 <div id="gate" class="card">
-  <div class="brand gold">SHERLOCK <span style="color:var(--txt)">INVESTIGATION</span><small>RUANG PENYIASATAN PERIBADI · V3.4</small></div>
+  <div class="brand gold">SHERLOCK <span style="color:var(--txt)">INVESTIGATION</span><small>RUANG PENYIASATAN PERIBADI · V4.1</small></div>
   <h1 style="margin-top:24px">Selamat kembali, detektif.</h1>
   <p class="muted">Gunakan kod akses peribadi untuk membuka ruang cloud. Kod ini perlu disimpan sendiri — tiada fungsi pemulihan automatik.</p>
   <label>Kod akses peribadi (minimum 10 aksara)</label><input id="accessCode" type="password" autocomplete="current-password" placeholder="Masukkan kod akses">
@@ -49,7 +98,7 @@ h1{font-size:clamp(25px,5vw,36px);line-height:1.15;margin:8px 0}h2{font-size:20p
   <p class="muted" id="gateMsg"></p>
 </div>
 <div id="app" class="hidden">
-<header><div class="brand">SHERLOCK <span class="gold">INVESTIGATION</span><small>PRIVATE CASEWORKSPACE · 3.4</small></div><div class="row"><span class="pill" id="modeTag">LOKAL</span><button id="lockBtn">Kunci</button></div></header>
+<header><div class="brand">SHERLOCK <span class="gold">INVESTIGATION</span><small>INTELLIGENCE COMMAND CENTER · 4.1</small></div><div class="row"><span class="pill" id="modeTag">LOKAL</span><button id="lockBtn">Kunci</button></div></header>
 <main>
 <nav><button class="active" data-tab="home">Utama</button><button data-tab="cases">Fail Kes</button><button data-tab="ai">AI Chissyy</button><button data-tab="psychology">Psychology Lab</button><button data-tab="intelligence">Intelligence Division</button><button data-tab="settings">Tetapan</button></nav>
 <section id="home" class="section active">
@@ -111,7 +160,7 @@ h1{font-size:clamp(25px,5vw,36px);line-height:1.15;margin:8px 0}h2{font-size:20p
 <h1>Intelligence Command</h1>
 <p class="muted">Pilih fail kes dan jalankan analisis. Sherlock akan membaca maklumat kes, menyusun fakta, membina kronologi, menguji hipotesis, mengesan jurang dan menghasilkan laporan perisikan secara automatik.</p>
 <div class="intel-hud">
- <div class="intel-hud-top"><div><span class="pill">SHERLOCK CORE · 3.4</span><h2 style="margin:10px 0 4px">Autonomous Case Intelligence</h2><p class="muted" style="margin:0">Manual hypothesis entry tidak diperlukan.</p></div><div class="intel-orb"><span>AI</span></div></div>
+ <div class="intel-hud-top"><div><span class="pill">SHERLOCK CORE · 4.1</span><h2 style="margin:10px 0 4px">Autonomous Case Intelligence</h2><p class="muted" style="margin:0">Manual hypothesis entry tidak diperlukan.</p></div><div class="intel-orb"><span>AI</span></div></div>
  <div class="intel-stats"><div><small>ENGINE</small><b>AI analysis</b></div><div><small>INPUT</small><b>Case file</b></div><div><small>OUTPUT</small><b>Intel report</b></div></div>
 </div>
 <div class="card">
@@ -140,7 +189,7 @@ h1{font-size:clamp(25px,5vw,36px);line-height:1.15;margin:8px 0}h2{font-size:20p
   <div class="card"><h2>Status penyimpanan</h2><p id="syncStatus" class="muted">Belum disegerakkan.</p><button id="switchLocal">Tukar ke mod lokal</button></div>
   <div class="card"><h2>Privasi</h2><p class="muted">Kod akses tidak disimpan dalam aplikasi. Sesi cloud disimpan pada peranti sehingga tamat tempoh atau anda kunci ruang. Simpan kod akses di tempat selamat.</p></div>
 </section>
-<div class="foot">SHERLOCK INVESTIGATION 3.4 · Autonomous Intelligence & Psychology. Simpan fakta. Uji teori. Cari kebenaran.</div>
+<div class="foot">SHERLOCK INVESTIGATION 4.1 · INTELLIGENCE COMMAND CENTER. Simpan fakta. Uji teori. Cari kebenaran.</div>
 </main></div><div class="toast" id="toast"></div>
 <script>
 const $=id=>document.getElementById(id), KEY='sherlock_inv_30', SESSION='sherlockSession';
