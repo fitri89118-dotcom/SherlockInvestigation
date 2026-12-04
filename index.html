@@ -130,11 +130,26 @@ input:focus,textarea:focus,select:focus{border-color:#6ca9d4;box-shadow:0 0 0 3p
 <div id="app" class="hidden">
 <header><div class="brand">SHERLOCK <span class="gold">INVESTIGATION</span><small>INTELLIGENCE COMMAND CENTER · 4.3</small></div><div class="row"><span class="pill" id="modeTag">LOKAL</span><button id="lockBtn">Kunci</button></div></header>
 <main>
-<nav><button class="active" data-tab="home">Utama</button><button data-tab="cases">Fail Kes</button><button data-tab="ai">AI Chissyy</button><button data-tab="psychology">Psychology Lab</button><button data-tab="intelligence">Intelligence Division</button><button data-tab="settings">Tetapan</button></nav>
+<nav><button class="active" data-tab="home">Utama</button><button data-tab="guide">Panduan</button><button data-tab="cases">Fail Kes</button><button data-tab="ai">AI Chissyy</button><button data-tab="psychology">Psychology Lab</button><button data-tab="intelligence">Intelligence Division</button><button data-tab="settings">Tetapan</button></nav>
 <section id="home" class="section active">
   <p class="gold" style="letter-spacing:.16em;font-size:11px">PUSAT KAWALAN</p><h1>Selamat datang, detektif.</h1><p class="muted">Semua petunjuk bermula dengan satu pemerhatian.</p>
   <div class="grid"><div class="card"><div class="muted">Jumlah kes</div><div class="stat" id="statCases">0</div></div><div class="card"><div class="muted">Kes aktif</div><div class="stat" id="statActive">0</div></div><div class="card"><div class="muted">Nota & petunjuk</div><div class="stat" id="statNotes">0</div></div></div>
   <div class="between"><h2>Kes terkini</h2><button class="primary" id="newCaseHome">+ Kes baharu</button></div><div id="recentCases"></div>
+</section>
+<section id="guide" class="section">
+<p class="gold" style="font-size:11px;letter-spacing:.15em">PANDUAN PENGGUNA BAHARU</p><h1>Belajar menggunakan Sherlock</h1><p class="muted">Ikut langkah ini satu demi satu. Mulakan dengan maklumat ringkas; kau boleh tambah butiran kemudian.</p>
+<div class="card"><h2>01 · Cipta fail kes</h2><p class="muted">Pergi ke Fail Kes → + Kes baharu. Isi tajuk, tarikh dan ringkasan kejadian. Tekan Simpan perubahan.</p></div>
+<div class="card"><h2>02 · Nota penyiasat</h2><p class="muted">Catat pemerhatian, soalan dan perkara yang belum jelas. Asingkan apa yang diketahui daripada apa yang kau syak.</p></div>
+<div class="card"><h2>03 · Bukti & petunjuk</h2><p class="muted">Tambah satu bukti bagi setiap rekod. Catat sumbernya. Rekod dalam aplikasi tidak bermakna bukti itu sudah disahkan.</p></div>
+<div class="card"><h2>04 · Individu & garis masa</h2><p class="muted">Tambah individu bersama peranan atau kenyataannya. Masukkan tarikh dan masa peristiwa dalam Garis masa. Tandakan masa yang belum diketahui.</p></div>
+<div class="card"><h2>05 · Peta Hubungan Bukti</h2><p class="muted">Isi Entiti A, jenis hubungan, Entiti B dan asas atau sumber. Tekan Tambah hubungan. Peta akan dibina daripada rekod hubungan.</p></div>
+<div class="card"><h2>06 · Intelligence Division</h2><p class="muted">Pilih kes dan jalankan Intelligence Analysis. Ia membantu menyusun maklumat, mencari percanggahan, membandingkan hipotesis dan mencadangkan langkah seterusnya. Perlu sambungan Cloud.</p></div>
+<div class="card"><h2>07 · Psychology Lab</h2><p class="muted">Gunakan untuk belajar konsep psikologi berkaitan penyiasatan. Jangan diagnosis individu atau anggap tingkah laku sebagai bukti seseorang bersalah.</p></div>
+<div class="card"><h2>08 · AI Chissyy</h2><p class="muted">Pilih kes sebagai konteks dan tanya soalan khusus. Contoh: “Apakah percanggahan dalam kenyataan saksi?” atau “Apakah bukti tambahan yang perlu dicari?”</p></div>
+<div class="card"><h2>09 · Simpan & sandarkan</h2><p class="muted">Pastikan Cloud disambungkan untuk penyegerakan. Di Tetapan, tekan Eksport sandaran secara berkala. Simpan kod akses dengan selamat.</p></div>
+<div class="card"><p class="gold">ISTILAH ASAS</p><p><b>Fakta direkodkan</b> — maklumat yang dimasukkan dalam fail, belum tentu disahkan.</p><p><b>Fakta disahkan</b> — disokong sumber atau pemeriksaan yang boleh diperiksa.</p><p><b>Dakwaan</b> — kenyataan yang belum disahkan.</p><p><b>Inferens</b> — tafsiran berdasarkan maklumat yang ada.</p><p><b>Hipotesis</b> — penjelasan sementara yang perlu diuji.</p></div>
+<div class="card"><h2>Latihan pertama</h2><p class="muted">Gunakan kes rekaan The Vanishing Witness. Masukkan ringkasan, kemudian tambah bukti, individu dan garis masa. Akhir sekali, bina hubungan Daniel ↔ Bangunan dan Daniel ↔ Telefon dengan asas yang jelas.</p></div>
+<div class="card"><h2>Perkara penting</h2><p class="muted">Sherlock ialah alat bantu menyusun dan menilai maklumat. AI boleh tersilap. Jangan reka bukti, jangan terus menuduh sesiapa dan jangan anggap kes latihan sebagai kejadian sebenar.</p></div>
 </section>
 <section id="cases" class="section">
   <div class="between"><div><p class="gold" style="font-size:11px;letter-spacing:.15em">ARKIB PENYIASATAN</p><h1>Fail Kes</h1></div><button class="primary" id="newCase">+ Kes baharu</button></div>
