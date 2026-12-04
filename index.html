@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c111b"><meta name="description" content="Sherlock Investigation — ruang penyiasatan peribadi">
 <link rel="manifest" href="manifest.webmanifest">
-<title>Sherlock Investigation 4.1 — Command Center</title>
+<title>Sherlock Investigation 4.3 — Command Center</title>
 <style>
 :root{color-scheme:dark;--bg:#0a0f18;--panel:#111a28;--panel2:#172235;--line:#29374d;--muted:#9aabc2;--txt:#edf3fb;--gold:#d9b56d;--blue:#84b7ff;--red:#ff8585;--green:#8ed6ad}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#17243a 0,#0a0f18 55%);color:var(--txt);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
@@ -111,7 +111,7 @@ input:focus,textarea:focus,select:focus{border-color:#6ca9d4;box-shadow:0 0 0 3p
 .relationship-map{height:300px;min-height:240px;margin:12px 0;border:1px solid #2a4059;border-radius:12px;background:radial-gradient(circle at center,#15253a,#0a1422);overflow:hidden}.relationship-map canvas{touch-action:pan-y}@media(max-width:560px){.relationship-map{height:260px}}</style></head>
 <body>
 <div id="gate" class="card">
-  <div class="brand gold">SHERLOCK <span style="color:var(--txt)">INVESTIGATION</span><small>RUANG PENYIASATAN PERIBADI · V4.1</small></div>
+  <div class="brand gold">SHERLOCK <span style="color:var(--txt)">INVESTIGATION</span><small>RUANG PENYIASATAN PERIBADI · V4.3</small></div>
   <h1 style="margin-top:24px">Selamat kembali, detektif.</h1>
   <p class="muted">Gunakan kod akses peribadi untuk membuka ruang cloud. Kod ini perlu disimpan sendiri — tiada fungsi pemulihan automatik.</p>
   <label>Kod akses peribadi (minimum 10 aksara)</label><input id="accessCode" type="password" autocomplete="current-password" placeholder="Masukkan kod akses">
@@ -128,7 +128,7 @@ input:focus,textarea:focus,select:focus{border-color:#6ca9d4;box-shadow:0 0 0 3p
   <p class="muted" id="gateMsg"></p>
 </div>
 <div id="app" class="hidden">
-<header><div class="brand">SHERLOCK <span class="gold">INVESTIGATION</span><small>INTELLIGENCE COMMAND CENTER · 4.2</small></div><div class="row"><span class="pill" id="modeTag">LOKAL</span><button id="lockBtn">Kunci</button></div></header>
+<header><div class="brand">SHERLOCK <span class="gold">INVESTIGATION</span><small>INTELLIGENCE COMMAND CENTER · 4.3</small></div><div class="row"><span class="pill" id="modeTag">LOKAL</span><button id="lockBtn">Kunci</button></div></header>
 <main>
 <nav><button class="active" data-tab="home">Utama</button><button data-tab="cases">Fail Kes</button><button data-tab="ai">AI Chissyy</button><button data-tab="psychology">Psychology Lab</button><button data-tab="intelligence">Intelligence Division</button><button data-tab="settings">Tetapan</button></nav>
 <section id="home" class="section active">
@@ -219,7 +219,7 @@ input:focus,textarea:focus,select:focus{border-color:#6ca9d4;box-shadow:0 0 0 3p
   <div class="card"><h2>Status penyimpanan</h2><p id="syncStatus" class="muted">Belum disegerakkan.</p><button id="switchLocal">Tukar ke mod lokal</button></div>
   <div class="card"><h2>Privasi</h2><p class="muted">Kod akses tidak disimpan dalam aplikasi. Sesi cloud disimpan pada peranti sehingga tamat tempoh atau anda kunci ruang. Simpan kod akses di tempat selamat.</p></div>
 </section>
-<div class="foot">SHERLOCK INVESTIGATION 4.2 · CASE INTELLIGENCE SYSTEM. Simpan fakta. Uji teori. Cari kebenaran.</div>
+<div class="foot">SHERLOCK INVESTIGATION 4.3 · CASE INTELLIGENCE SYSTEM. Simpan fakta. Uji teori. Cari kebenaran.</div>
 </main></div><div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/cytoscape@3.35.0/dist/cytoscape.min.js"></script>
 <script>
