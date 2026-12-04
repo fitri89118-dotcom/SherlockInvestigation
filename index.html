@@ -78,6 +78,35 @@ input:focus,textarea:focus,select:focus{border-color:#6ca9d4;box-shadow:0 0 0 3p
 }
 @media(min-width:761px) and (max-width:980px){main{padding-left:258px;padding-right:20px}nav{width:230px}}
 
+
+/* 4.1.1 MOBILE NAV FIX: no horizontal scrolling required */
+@media(max-width:760px){
+ nav{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:stretch;
+  overflow:visible!important;
+  overflow-x:visible!important;
+  overflow-y:visible!important;
+  white-space:normal;
+  gap:8px;
+  padding:10px 0 14px;
+  margin:0 0 18px;
+  width:100%;
+  touch-action:auto;
+ }
+ nav button{
+  width:100%!important;
+  min-width:0;
+  min-height:44px;
+  white-space:normal!important;
+  justify-content:flex-start;
+  padding:10px 11px;
+  font-size:12px;
+  line-height:1.25;
+ }
+}
+
 </style></head>
 <body>
 <div id="gate" class="card">
