@@ -108,7 +108,17 @@ input:focus,textarea:focus,select:focus{border-color:#6ca9d4;box-shadow:0 0 0 3p
 }
 
 #caseMemoryView .entry,#auditView .entry{font-size:12px}
-.relationship-map{height:300px;min-height:240px;margin:12px 0;border:1px solid #2a4059;border-radius:12px;background:radial-gradient(circle at center,#15253a,#0a1422);overflow:hidden}.relationship-map canvas{touch-action:pan-y}@media(max-width:560px){.relationship-map{height:260px}}</style></head>
+.relationship-map{height:300px;min-height:240px;margin:12px 0;border:1px solid #2a4059;border-radius:12px;background:radial-gradient(circle at center,#15253a,#0a1422);overflow:hidden}.relationship-map canvas{touch-action:pan-y}@media(max-width:560px){.relationship-map{height:260px}}
+
+/* CHISSY MOBILE NAV: collapsible workspace menu */
+.nav-toggle{display:none}
+@media(max-width:760px){
+ .nav-toggle{display:flex;position:sticky;top:68px;z-index:7;width:100%;min-height:44px;align-items:center;justify-content:space-between;margin:0 0 9px;padding:10px 14px;background:linear-gradient(110deg,#172b40,#101d2e);border:1px solid #35516d;color:#dcecff;font-weight:700;text-align:left;box-shadow:0 7px 20px #0003}
+ nav{display:none!important;position:relative;top:auto;bottom:auto;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 16px;padding:10px;background:#0b1423f5;border:1px solid #26394e;border-radius:14px;box-shadow:0 14px 30px #0004}
+ nav.nav-open{display:grid!important}
+ nav button{min-height:44px;padding:10px 9px;font-size:12px}
+}
+</style></head>
 <body>
 <div id="gate" class="card">
   <div class="brand gold">SHERLOCK <span style="color:var(--txt)">INVESTIGATION</span><small>RUANG PENYIASATAN PERIBADI · V4.3</small></div>
@@ -130,7 +140,8 @@ input:focus,textarea:focus,select:focus{border-color:#6ca9d4;box-shadow:0 0 0 3p
 <div id="app" class="hidden">
 <header><div class="brand">SHERLOCK <span class="gold">INVESTIGATION</span><small>INTELLIGENCE COMMAND CENTER · 4.3</small></div><div class="row"><span class="pill" id="modeTag">LOKAL</span><button id="lockBtn">Kunci</button></div></header>
 <main>
-<nav><button class="active" data-tab="home">Utama</button><button data-tab="guide">Panduan</button><button data-tab="cases">Fail Kes</button><button data-tab="ai">AI Chissyy</button><button data-tab="psychology">Psychology Lab</button><button data-tab="intelligence">Intelligence Division</button><button data-tab="settings">Tetapan</button></nav>
+<button id="navToggle" class="nav-toggle" type="button" aria-controls="workspaceNav" aria-expanded="false">☰ Buka menu</button>
+<nav id="workspaceNav"><button class="active" data-tab="home">Utama</button><button data-tab="guide">Panduan</button><button data-tab="cases">Fail Kes</button><button data-tab="ai">AI Chissyy</button><button data-tab="psychology">Psychology Lab</button><button data-tab="intelligence">Intelligence Division</button><button data-tab="settings">Tetapan</button></nav>
 <section id="home" class="section active">
   <p class="gold" style="letter-spacing:.16em;font-size:11px">PUSAT KAWALAN</p><h1>Selamat datang, detektif.</h1><p class="muted">Semua petunjuk bermula dengan satu pemerhatian.</p>
   <div class="grid"><div class="card"><div class="muted">Jumlah kes</div><div class="stat" id="statCases">0</div></div><div class="card"><div class="muted">Kes aktif</div><div class="stat" id="statActive">0</div></div><div class="card"><div class="muted">Nota & petunjuk</div><div class="stat" id="statNotes">0</div></div></div>
@@ -535,7 +546,8 @@ $('exportBtn').onclick=exportData;$('importBtn').onclick=()=>$('importFile').cli
 $('intelCaseSelect').addEventListener('change',showIntelReport);
 $('intelRun').onclick=runIntelligenceAnalysis;
 $('intelSend').onclick=()=>{const c=currentById($('intelCaseSelect').value);if(!c?.intelligenceReport){toast('Jalankan Intelligence Analysis dahulu.');return}$('aiCase').value=c.id;$('includeContext').checked=true;$('aiInput').value='Chissyy, hasilkan laporan akhir dengan menggabungkan fail kes, laporan Intelligence Division dan Psychology Lab. Semak semula bukti, hipotesis, percanggahan dan batasan. Jangan ulang laporan perisikan secara verbatim; hasilkan sintesis kritikal dan cadangan akhir.';tab('ai');toast('Laporan Intelligence dan konteks kes disambungkan ke AI Chissyy.')};
-function tab(name){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));$(name).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));if(name==='cases')renderCaseList()}
+function tab(name){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));$(name).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));if(name==='cases')renderCaseList();if(window.matchMedia('(max-width:760px)').matches){$('workspaceNav').classList.remove('nav-open');$('navToggle').setAttribute('aria-expanded','false');$('navToggle').textContent='☰ Buka menu'}}
+$('navToggle').onclick=()=>{const open=$('workspaceNav').classList.toggle('nav-open');$('navToggle').setAttribute('aria-expanded',String(open));$('navToggle').textContent=open?'⌃ Tutup menu':'☰ Buka menu'};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
 config.url&&( $('sbUrl').value=config.url);$('sbKey').value=config.key;$('settingsUrl').value=config.url;$('settingsKey').value=config.key;
 localLoad();if(session&&localStorage.getItem('sherlockMode')==='cloud'){mode='cloud';enterApp()}else showGate();
