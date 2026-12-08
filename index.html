@@ -574,6 +574,9 @@ $('intelCaseSelect').addEventListener('change',showIntelReport);
 $('intelRun').onclick=runIntelligenceAnalysis;
 $('intelSend').onclick=()=>{const c=currentById($('intelCaseSelect').value);if(!c?.intelligenceReport){toast('Jalankan Intelligence Analysis dahulu.');return}$('aiCase').value=c.id;$('includeContext').checked=true;$('aiInput').value='Chissyy, hasilkan laporan akhir dengan menggabungkan fail kes, laporan Intelligence Division dan Psychology Lab. Semak semula bukti, hipotesis, percanggahan dan batasan. Jangan ulang laporan perisikan secara verbatim; hasilkan sintesis kritikal dan cadangan akhir.';tab('ai');toast('Laporan Intelligence dan konteks kes disambungkan ke AI Chissyy.')};
 const MAIGRET_KEY='sherlockMaigretUrl';
+const MAIGRET_DEFAULT_URL='https://maigret-web-0rsv.onrender.com';
+if(!$('maigretUrl').value){const savedMaigretUrl=localStorage.getItem(MAIGRET_KEY);$('maigretUrl').value=savedMaigretUrl||MAIGRET_DEFAULT_URL;if(!savedMaigretUrl)localStorage.setItem(MAIGRET_KEY,MAIGRET_DEFAULT_URL);}
+$('maigretStatus').textContent='Maigret disambungkan: '+(localStorage.getItem(MAIGRET_KEY)||MAIGRET_DEFAULT_URL);
 function maigretBase(){const v=$('maigretUrl').value.trim();if(!v)return '';try{const u=new URL(v);if(u.protocol!=='https:')return '';return u.origin}catch{return ''}}
 function saveMaigretUrl(){const u=maigretBase();if(!u){$('maigretStatus').textContent='Masukkan URL HTTPS Render yang sah.';return}localStorage.setItem(MAIGRET_KEY,u);$('maigretUrl').value=u;$('maigretStatus').textContent='URL disimpan pada peranti ini.';toast('URL Maigret disimpan.')}
 function openMaigret(){const u=maigretBase()||localStorage.getItem(MAIGRET_KEY)||'';if(!u){$('maigretStatus').textContent='Masukkan URL Render dahulu.';return}window.open(u,'_blank','noopener,noreferrer')}
