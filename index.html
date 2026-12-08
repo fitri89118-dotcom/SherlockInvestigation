@@ -141,7 +141,7 @@ input:focus,textarea:focus,select:focus{border-color:#6ca9d4;box-shadow:0 0 0 3p
 <header><div class="brand">SHERLOCK <span class="gold">INVESTIGATION</span><small>INTELLIGENCE COMMAND CENTER · 4.3</small></div><div class="row"><span class="pill" id="modeTag">LOKAL</span><button id="lockBtn">Kunci</button></div></header>
 <main>
 <button id="navToggle" class="nav-toggle" type="button" aria-controls="workspaceNav" aria-expanded="false">☰ Buka menu</button>
-<nav id="workspaceNav"><button class="active" data-tab="home">Utama</button><button data-tab="guide">Panduan</button><button data-tab="cases">Fail Kes</button><button data-tab="ai">AI Chissyy</button><button data-tab="psychology">Psychology Lab</button><button data-tab="intelligence">Intelligence Division</button><button data-tab="settings">Tetapan</button></nav>
+<nav id="workspaceNav"><button class="active" data-tab="home">Utama</button><button data-tab="guide">Panduan</button><button data-tab="cases">Fail Kes</button><button data-tab="ai">AI Chissyy</button><button data-tab="psychology">Psychology Lab</button><button data-tab="intelligence">Intelligence Division</button><button data-tab="osint">OSINT Scanner</button><button data-tab="settings">Tetapan</button></nav>
 <section id="home" class="section active">
   <p class="gold" style="letter-spacing:.16em;font-size:11px">PUSAT KAWALAN</p><h1>Selamat datang, detektif.</h1><p class="muted">Semua petunjuk bermula dengan satu pemerhatian.</p>
   <div class="grid"><div class="card"><div class="muted">Jumlah kes</div><div class="stat" id="statCases">0</div></div><div class="card"><div class="muted">Kes aktif</div><div class="stat" id="statActive">0</div></div><div class="card"><div class="muted">Nota & petunjuk</div><div class="stat" id="statNotes">0</div></div></div>
@@ -239,7 +239,34 @@ input:focus,textarea:focus,select:focus{border-color:#6ca9d4;box-shadow:0 0 0 3p
 <div class="card"><div class="between"><div><span class="gold">INTELLIGENCE OUTPUT</span><h2 style="margin:5px 0">Laporan perisikan</h2></div><span id="intelReportBadge" class="pill">BELUM DIJANA</span></div>
  <pre id="intelOutput" class="intel-report">Pilih fail kes, kemudian tekan “Jalankan Intelligence Analysis”.</pre>
 </div>
-</section><section id="settings" class="section">
+</section><section id="osint" class="section">
+ <p class="gold" style="font-size:11px;letter-spacing:.15em">OPEN SOURCE INTELLIGENCE · OSINT</p>
+ <h1>Maigret Username Scanner</h1>
+ <p class="muted">Cari kewujudan nama pengguna pada laman web awam melalui Maigret. Padanan username hanyalah petunjuk awal dan bukan bukti bahawa akaun itu dimiliki individu yang sama.</p>
+ <div class="card">
+  <h2>01 · Aktifkan enjin Maigret</h2>
+  <p class="muted">Enjin berjalan pada pelayan berasingan kerana GitHub Pages hanya menyajikan laman statik. Deploy menggunakan pelan percuma Render; anda hanya perlu meluluskan deployment pada akaun Render sendiri.</p>
+  <a href="https://render.com/deploy?repo=https://github.com/soxoj/maigret&amp;path=utils/render.yaml" target="_blank" rel="noopener noreferrer" class="primary" style="display:inline-block;text-decoration:none">Deploy Maigret ke Render Free ↗</a>
+  <p class="muted" style="margin-top:10px">Sumber: <a href="https://github.com/soxoj/maigret" target="_blank" rel="noopener noreferrer">Maigret GitHub</a>. Pelan percuma boleh tidur selepas 15 minit tidak aktif; permintaan pertama mungkin mengambil masa untuk hidup semula.</p>
+ </div>
+ <div class="card">
+  <h2>02 · Sambungkan scanner</h2>
+  <label>URL servis Render</label>
+  <input id="maigretUrl" inputmode="url" placeholder="https://maigret-web.onrender.com" autocomplete="url">
+  <div class="row" style="margin-top:10px"><button class="primary" id="saveMaigret">Simpan URL</button><button id="openMaigret">Buka scanner ↗</button><button id="loadMaigret">Muatkan di sini</button></div>
+  <p id="maigretStatus" class="muted">Belum disambungkan. Deploy dahulu dan masukkan URL servis Render.</p>
+  <iframe id="maigretFrame" title="Maigret web scanner" class="hidden" style="width:100%;height:70vh;min-height:460px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-top:12px" referrerpolicy="no-referrer"></iframe>
+ </div>
+ <div class="card">
+  <h2>03 · Simpan hasil ke fail kes</h2>
+  <label>Username yang diperiksa</label><input id="maigretUsername" placeholder="username">
+  <label>Ringkasan hasil Maigret</label><textarea id="maigretResult" placeholder="Tampal hasil carian, pautan profil awam dan nota pengesahan di sini…"></textarea>
+  <div class="row" style="margin-top:10px"><button class="primary" id="saveMaigretEvidence">Simpan sebagai bukti</button><button id="sendMaigretAI">Analisis dengan Chissyy</button></div>
+  <p class="muted">Rekod hanya disimpan apabila anda menekan butang. Semak setiap pautan secara manual dan catat juga kemungkinan akaun palsu, username dikitar semula atau padanan tersilap.</p>
+ </div>
+ <div class="card"><h2>Etika & keselamatan</h2><p class="muted">Gunakan hanya untuk penyelidikan yang sah terhadap maklumat awam. Jangan cuba mengakses akaun, mengumpul kata laluan, memintas privasi atau menganggap padanan sebagai identiti yang disahkan. Servis awam boleh diakses orang lain; jangan masukkan maklumat sulit.</p></div>
+</section>
+<section id="settings" class="section">
   <p class="gold" style="font-size:11px;letter-spacing:.15em">KONFIGURASI</p><h1>Tetapan</h1>
   <div class="card"><h2>Sandaran data</h2><p class="muted">Eksport fail kes dan sejarah AI ke JSON. Import akan menggabungkan kes berdasarkan ID.</p><div class="row"><button id="exportBtn">Eksport sandaran</button><button id="importBtn">Import sandaran</button><input id="importFile" type="file" accept="application/json" class="hidden"></div></div>
   <div class="card"><h2>Sambungan cloud</h2><label>Supabase Project URL</label><input id="settingsUrl"><label>Supabase anon / publishable key</label><input id="settingsKey"><div class="row" style="margin-top:12px"><button id="saveSettings">Simpan sambungan</button><button id="syncNow">Segerakkan sekarang</button></div><p class="muted">Jangan masukkan service-role key atau rahsia backend.</p></div>
@@ -546,6 +573,15 @@ $('exportBtn').onclick=exportData;$('importBtn').onclick=()=>$('importFile').cli
 $('intelCaseSelect').addEventListener('change',showIntelReport);
 $('intelRun').onclick=runIntelligenceAnalysis;
 $('intelSend').onclick=()=>{const c=currentById($('intelCaseSelect').value);if(!c?.intelligenceReport){toast('Jalankan Intelligence Analysis dahulu.');return}$('aiCase').value=c.id;$('includeContext').checked=true;$('aiInput').value='Chissyy, hasilkan laporan akhir dengan menggabungkan fail kes, laporan Intelligence Division dan Psychology Lab. Semak semula bukti, hipotesis, percanggahan dan batasan. Jangan ulang laporan perisikan secara verbatim; hasilkan sintesis kritikal dan cadangan akhir.';tab('ai');toast('Laporan Intelligence dan konteks kes disambungkan ke AI Chissyy.')};
+const MAIGRET_KEY='sherlockMaigretUrl';
+function maigretBase(){const v=$('maigretUrl').value.trim();if(!v)return '';try{const u=new URL(v);if(u.protocol!=='https:')return '';return u.origin}catch{return ''}}
+function saveMaigretUrl(){const u=maigretBase();if(!u){$('maigretStatus').textContent='Masukkan URL HTTPS Render yang sah.';return}localStorage.setItem(MAIGRET_KEY,u);$('maigretUrl').value=u;$('maigretStatus').textContent='URL disimpan pada peranti ini.';toast('URL Maigret disimpan.')}
+function openMaigret(){const u=maigretBase()||localStorage.getItem(MAIGRET_KEY)||'';if(!u){$('maigretStatus').textContent='Masukkan URL Render dahulu.';return}window.open(u,'_blank','noopener,noreferrer')}
+function loadMaigret(){const u=maigretBase()||localStorage.getItem(MAIGRET_KEY)||'';if(!u){$('maigretStatus').textContent='Masukkan URL Render dahulu.';return}$('maigretUrl').value=u;$('maigretFrame').src=u;$('maigretFrame').classList.remove('hidden');$('maigretStatus').textContent='Memuatkan Maigret. Jika ruang kosong atau tidak boleh dipaparkan, gunakan butang Buka scanner.'}
+function saveMaigretEvidence(){const username=$('maigretUsername').value.trim(),result=$('maigretResult').value.trim();if(!result){toast('Tampal hasil carian dahulu.');return}if(!current()){toast('Pilih atau cipta fail kes dahulu.');tab('cases');return}addEntry('evidence',{text:'OSINT MAIGRET · Username: '+(username||'Tidak dinyatakan')+'\\n'+result});toast('Hasil OSINT disimpan dalam fail kes aktif.')}
+function sendMaigretAI(){const username=$('maigretUsername').value.trim(),result=$('maigretResult').value.trim();if(!result){toast('Tampal hasil carian dahulu.');return}if(!current()){toast('Pilih fail kes dahulu.');tab('cases');return}$('aiCase').value=currentId;$('includeContext').checked=true;$('aiInput').value='Chissyy, analisis hasil OSINT Maigret berikut secara kritikal. Asingkan padanan yang disahkan, petunjuk, kemungkinan false positive dan perkara yang belum diketahui. Jangan simpulkan identiti hanya berdasarkan username. Cadangkan langkah pengesahan yang sah menggunakan sumber awam.\\nUsername: '+(username||'Tidak dinyatakan')+'\\nHasil:\\n'+result;tab('ai');toast('Hasil OSINT dihantar ke AI Chissyy bersama konteks kes.')}
+$('saveMaigret').onclick=saveMaigretUrl;$('openMaigret').onclick=openMaigret;$('loadMaigret').onclick=loadMaigret;$('saveMaigretEvidence').onclick=saveMaigretEvidence;$('sendMaigretAI').onclick=sendMaigretAI;
+$('maigretUrl').value=localStorage.getItem(MAIGRET_KEY)||'';
 function tab(name){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));$(name).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));if(name==='cases')renderCaseList();if(window.matchMedia('(max-width:760px)').matches){$('workspaceNav').classList.remove('nav-open');$('navToggle').setAttribute('aria-expanded','false');$('navToggle').textContent='☰ Buka menu'}}
 $('navToggle').onclick=()=>{const open=$('workspaceNav').classList.toggle('nav-open');$('navToggle').setAttribute('aria-expanded',String(open));$('navToggle').textContent=open?'⌃ Tutup menu':'☰ Buka menu'};
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
